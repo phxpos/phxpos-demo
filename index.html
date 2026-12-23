@@ -286,7 +286,7 @@ var SCREENS = {
 'E0': { beat:0, kicker:'PHX POS — Self-Guided Demo', entry:true,
   title:'Run a shift on the system before you ever talk to a salesperson.',
   sit:'Pick your place. Tap through a real shift. About 2 minutes.',
-  media:[ IMG('assets/station.webp','TableTurn POS counter station running the register screen, with a PAX A35 card reader standing beside it','') ],
+  media:[ IMG('assets/main-bundle.jpg','TableTurn POS bundle — counter station on a cash drawer with the ASUS Hub, UniFi router, and Epson printer, and a PAX A35 card reader lying flat in front','') ],
   logo:true,
   choices:[
     { label:'\u{1F355} Pizza',         to:'P1', path:'pizza', primary:true },
@@ -299,7 +299,7 @@ var SCREENS = {
 'P1': { beat:1, kicker:'Pizza · Friday, 6:40 PM',
   title:'The phone order that breaks most systems.',
   sit:'\u201CHalf pepperoni, half supreme. Extra cheese on the pepperoni side only. Well done.\u201D',
-  media:[ IMG('assets/v3-pz-builder.png','Custom Pizza builder screen — choosing the pizza size','') ],
+  media:[ IMG('assets/poster-INT-pizza.png','Intro title card — the TableTurn Pizza badge on the PHX POS brand canvas','') ],
   choices:[
     { label:'Ring it exactly like they said it', to:'P1A', primary:true },
     { label:'Write it on a paper ticket and shout it to the line', to:'P1B' },
@@ -312,7 +312,7 @@ var SCREENS = {
   cont:'S1' },
 'P1B': { beat:1, detour:true, kicker:'Pizza · The Paper-Ticket Way',
   beatText:'The line hears \u201Cextra cheese on everything.\u201D Remake #2 of the night.',
-  media:[ IMG('assets/poster-C03.png','Detour clip — the paper-ticket way, brand panel reading extra cheese on everything, remake number two','') ],
+  media:[ IMG('assets/poster-C03.png','Detour clip — the paper-ticket way, with the TableTurn online ordering storefront screen','') ],
   choices:[ { label:'Okay, show me the screen way', to:'P1A', primary:true } ]},
 
 'S1': { beat:2, shared:true, kicker:'Mid-Rush · Online Order',
@@ -354,7 +354,7 @@ var SCREENS = {
 'Q1': { beat:1, kicker:'QSR · Saturday, 8:15 AM',
   title:'Line\u2019s six deep and growing.',
   sit:'Counter\u2019s slammed. Every extra tap is a person in line rethinking their morning.',
-  media:[ IMG('assets/v3-qsr-register.png','QSR register quick-order screen with big category buttons and item tiles','') ],
+  media:[ IMG('assets/full-cfd-bundle.png','TableTurn POS station with a customer-facing display, and a PAX A35 card reader lying flat in front','') ],
   choices:[
     { label:'Start the next order \u2014 fast', to:'Q1A', primary:true },
     { label:'Fire it straight to the kitchen screen', to:'QKDS' },
@@ -394,7 +394,7 @@ var SCREENS = {
 'F1': { beat:1, kicker:'Table Service · Friday, 7:20 PM',
   title:'A six-top just sat in Dana\u2019s section.',
   sit:'Six people, four separate checks (they\u2019ll tell her at the end), and the kitchen\u2019s already weeded.',
-  media:[ IMG('assets/v3-floor-plan.png','Table map floor plan showing dining room, bar, and patio tables with their status','') ],
+  media:[ IMG('assets/poster-INT-table.png','Intro title card — the TableTurn Fine Dining badge on the PHX POS brand canvas','') ],
   choices:[
     { label:'Start the table', to:'F1A', primary:true },
     { label:'Set the guest count first', to:'F1B' },
@@ -434,7 +434,7 @@ var SCREENS = {
 'B1': { beat:1, kicker:'Bar · Happy Hour',
   title:'Three deep at the rail.',
   sit:'Regular walks in, wants \u201Cthe usual,\u201D and there\u2019s a line of non-regulars behind him who don\u2019t care.',
-  media:[ IMG('assets/v3-bar-tab.png','Bar tab open with drinks rung in and quick-key buttons for bottle beer, draft beer, and liquor','') ],
+  media:[ IMG('assets/poster-INT-bar.png','Intro title card — the TableTurn Bar badge on the PHX POS brand canvas','') ],
   choices:[
     { label:'Open his tab in seconds', to:'B1A', primary:true },
     { label:'Put the happy-hour special on', to:'B1B' },
