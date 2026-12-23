@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Run a Shift — The PHX POS Self-Guided Demo</title>
+<meta name="description" content="Pick your place — pizza, QSR, table service, or bar — and tap through a real shift on the PHX POS system. Free core hardware, no contracts, no SaaS fees through 2027.">
+<meta name="theme-color" content="#182D89">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<!-- Open Graph (relative asset paths until the production domain is chosen) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Run a Shift — The PHX POS Self-Guided Demo">
+<meta property="og:description" content="Tap through a real shift at your kind of restaurant — on the system before you ever talk to a salesperson. About 2 minutes.">
+<meta property="og:image" content="assets/logo-sign.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  @font-face { font-family:'Zilla Slab'; src:url('assets/ZillaSlab-Bold.ttf') format('truetype'); font-weight:700; font-display:swap; }
+  @font-face { font-family:'Inter'; src:url('assets/Inter-Variable.ttf') format('truetype'); font-weight:100 900; font-display:swap; }
+  :root{
+    --cream:#FDECCD; --cream-dim:#F1DFB4; --blue:#182D89; --logoblue:#122B70;
+    --orange:#EA791E; --orange-dark:#C85F0E; --ink:#1D2242; --paper:#FFFBF1;
+    --muted:#5A543E; --err:#B3261E; --shadow:4px 4px 0 rgba(24,45,137,.9);
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+  body{
+    font-family:'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background:var(--blue);
+    background-image:
+      radial-gradient(rgba(253,236,205,.13) 1.5px, transparent 1.6px),
+      radial-gradient(ellipse 90% 480px at 50% -120px, rgba(234,121,30,.35), transparent 70%);
+    background-size:22px 22px, 100% 100%;
+    color:var(--ink);
+    min-height:100vh;
+  }
+  .col{
+    max-width:640px; margin:0 auto; background:var(--cream);
+    min-height:100vh; display:flex; flex-direction:column;
+    box-shadow:0 0 60px rgba(0,0,0,.45);
+  }
+  /* ---------- header ---------- */
+  header{
+    position:sticky; top:0; z-index:20; background:var(--cream);
+    border-bottom:3px solid var(--blue); padding:10px 16px 10px;
+  }
+  .hrow{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .brand{ display:flex; align-items:center; gap:8px; font-family:'Zilla Slab', Georgia, serif; font-weight:700; color:var(--blue); font-size:21px; letter-spacing:.5px; white-space:nowrap; }
+  .brand .sun{ flex:none; }
+  .brand em{ font-style:normal; color:var(--orange); }
+  .demo-tag{
+    font-size:10px; font-weight:800; letter-spacing:1.6px; color:var(--cream);
+    background:var(--blue); padding:5px 9px; border-radius:99px; white-space:nowrap;
+  }
+  .pathline{ margin-top:8px; font-size:12.5px; font-weight:700; color:var(--blue); display:flex; justify-content:space-between; align-items:baseline; }
+  .pathline .steps{ font-weight:600; color:var(--muted); }
+  .dots{ display:flex; gap:6px; margin-top:7px; align-items:center; }
+  .dots i{ width:9px; height:9px; border-radius:50%; border:2px solid var(--blue); background:transparent; display:block; }
+  .dots i.done{ background:var(--orange); border-color:var(--blue); }
+  .dots i.now{ background:var(--orange); box-shadow:0 0 0 3px rgba(234,121,30,.35); }
+  .navrow{ display:flex; gap:8px; margin-top:9px; }
+  .navbtn{
+    font-family:inherit; font-size:13px; font-weight:700; cursor:pointer;
+    background:var(--paper); color:var(--blue); border:2px solid var(--blue);
+    border-radius:8px; padding:7px 13px; transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .navbtn:hover:not(:disabled){ box-shadow:2px 2px 0 rgba(24,45,137,.7); }
+  .navbtn:active:not(:disabled){ transform:translate(1px,1px); }
+  .navbtn:disabled{ opacity:.35; cursor:default; }
+  /* ---------- screens ---------- */
+  main{ flex:1; padding:20px 16px 34px; overflow-x:clip; }
+  .screen{ animation:in-fwd .28s cubic-bezier(.22,.9,.3,1) both; }
+  .screen.back{ animation-name:in-back; }
+  @keyframes in-fwd{ from{ opacity:0; transform:translateX(26px);} to{ opacity:1; transform:none;} }
+  @keyframes in-back{ from{ opacity:0; transform:translateX(-26px);} to{ opacity:1; transform:none;} }
+  @media (prefers-reduced-motion: reduce){
+    .screen{ animation:none; }
+    html{ scroll-behavior:auto; }
+  }
+  .kicker{ font-size:12px; font-weight:800; letter-spacing:1.7px; text-transform:uppercase; color:var(--orange-dark); margin-bottom:7px; }
+  h1{ font-family:'Zilla Slab', Georgia, serif; font-weight:700; color:var(--blue); font-size:29px; line-height:1.14; margin-bottom:11px; }
+  h2{ font-family:'Zilla Slab', Georgia, serif; font-weight:700; color:var(--blue); font-size:24px; line-height:1.18; margin-bottom:9px; }
+  h1:focus, h2:focus{ outline:none; }
+  .sit{ font-size:16.5px; line-height:1.5; margin-bottom:16px; }
+  .payoff{ font-size:17.5px; line-height:1.5; font-weight:600; color:var(--blue); margin:16px 0 18px; }
+  .smallnote{ font-size:13.5px; font-weight:600; color:var(--muted); margin-top:-6px; margin-bottom:16px; }
+  /* hero logo panel — panel color matches the logo's own background so it blends */
+  .logo-panel{ background:var(--logoblue); border:3px solid var(--blue); border-radius:14px; overflow:hidden; margin-bottom:18px; box-shadow:var(--shadow); }
+  .logo-panel img{ display:block; width:100%; height:auto; }
+  /* media cards — screenshots fill edge-to-edge */
+  figure.shot{
+    border:3px solid var(--blue); border-radius:14px; overflow:hidden;
+    background:#fff; margin-bottom:12px; box-shadow:var(--shadow);
+  }
+  figure.shot img{ width:100%; height:auto; display:block; }
+  figure.shot video{ width:100%; height:auto; display:block; background:#0d1526; }
+  figure.shot.narrow{ max-width:340px; margin-left:auto; margin-right:auto; }
+  figure.shot figcaption{
+    font-size:12.5px; font-weight:600; color:var(--blue);
+    background:var(--cream); border-top:2px solid var(--blue); padding:7px 12px;
+  }
+  figure.plain{ border:3px solid var(--blue); border-radius:14px; overflow:hidden; background:#fff; margin-bottom:16px; box-shadow:var(--shadow); }
+  figure.plain img{ width:100%; height:auto; display:block; }
+  /* step-clip embeds: still becomes the poster, clip plays in its place */
+  figure.shot, figure.plain{ position:relative; }
+  figure.plain video{ width:100%; height:auto; display:block; background:#0d1526; }
+  .hear-btn{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:3;
+    font-family:'Inter',sans-serif; font-size:17px; font-weight:800; letter-spacing:.4px;
+    color:var(--logoblue); background:var(--orange); border:3px solid var(--blue);
+    border-radius:99px; padding:12px 26px; cursor:pointer; box-shadow:var(--shadow);
+  }
+  .hear-btn.small{ left:auto; right:10px; top:10px; transform:none; font-size:12.5px; padding:6px 13px; }
+  .hear-btn[hidden]{ display:none; }
+  /* ---------- shot-list placeholder panels (designed, not wireframe boxes) ---------- */
+  .ph{
+    position:relative; border:3px solid var(--blue); border-radius:14px; overflow:hidden;
+    background:
+      radial-gradient(rgba(253,236,205,.16) 1.5px, transparent 1.6px) 0 0/20px 20px,
+      linear-gradient(160deg, #1D3699, var(--logoblue));
+    color:var(--cream); padding:30px 20px 26px; text-align:center; margin-bottom:12px;
+    box-shadow:var(--shadow);
+  }
+  .ph::before, .ph::after{
+    content:""; position:absolute; left:0; right:0; height:12px;
+    background-image:radial-gradient(circle 4px at 12px 50%, rgba(253,236,205,.5) 96%, transparent);
+    background-size:26px 12px; background-repeat:repeat-x;
+  }
+  .ph::before{ top:5px; } .ph::after{ bottom:5px; }
+  .ph .ph-icon{ display:flex; justify-content:center; margin-bottom:10px; }
+  .ph .ph-tag{
+    display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:2px;
+    color:var(--logoblue); background:var(--orange); border-radius:99px; padding:4px 11px; margin-bottom:12px;
+  }
+  .ph .ph-what{ font-family:'Zilla Slab', Georgia, serif; font-weight:700; font-size:20px; line-height:1.25; margin-bottom:8px; }
+  .ph .ph-cap{ font-size:13px; line-height:1.45; color:var(--cream-dim); max-width:44ch; margin:0 auto; }
+  /* ---------- choices ---------- */
+  .choices{ display:flex; flex-direction:column; gap:11px; margin-top:8px; }
+  .choice{
+    font-family:inherit; text-align:left; cursor:pointer; width:100%;
+    font-size:16.5px; font-weight:600; line-height:1.3;
+    background:var(--paper); color:var(--ink);
+    border:2.5px solid var(--blue); border-radius:12px; padding:15px 16px; min-height:58px;
+    box-shadow:3px 3px 0 rgba(24,45,137,.85);
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    transition:transform .08s ease, box-shadow .08s ease, background .15s ease;
+  }
+  .choice:hover{ background:#fff; }
+  .choice:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(24,45,137,.85); }
+  .choice:focus-visible, .navbtn:focus-visible, .restart-link:focus-visible, form.lead button:focus-visible{ outline:3px solid var(--orange); outline-offset:2px; }
+  .choice.primary{ background:var(--orange); border-color:var(--blue); color:#fff; }
+  .choice.primary:hover{ background:#F0862A; }
+  .choice.skeptic{
+    background:transparent; border-style:dashed; box-shadow:none; font-weight:500;
+    color:#4A4636; font-size:15px; min-height:50px;
+  }
+  .choice .arr{ color:var(--orange); font-weight:800; flex:none; }
+  .choice.primary .arr{ color:#fff; }
+  .choice.skeptic .arr{ color:#8A8266; }
+  /* detour / text beats */
+  .beatbox{
+    border:3px solid var(--blue); border-left:10px solid var(--orange); border-radius:12px;
+    background:var(--paper); padding:20px 18px; margin-bottom:16px; box-shadow:var(--shadow);
+  }
+  .beatbox p{ font-size:17px; line-height:1.55; }
+  /* SVC panels */
+  .panels{ display:flex; flex-direction:column; gap:12px; margin-bottom:18px; }
+  .panel{ border:2.5px solid var(--blue); border-radius:12px; background:var(--paper); padding:16px; box-shadow:3px 3px 0 rgba(24,45,137,.85); }
+  .panel h3{ font-family:'Zilla Slab', Georgia, serif; color:var(--blue); font-size:19px; margin-bottom:5px; }
+  .panel p{ font-size:15px; line-height:1.5; }
+  /* hub tagline sign */
+  .tagline-sign{
+    background:var(--logoblue); border:3px solid var(--blue); border-radius:12px;
+    padding:20px 16px 16px; text-align:center; margin-bottom:14px; box-shadow:var(--shadow);
+  }
+  .tagline-sign .t{ font-family:'Zilla Slab', Georgia, serif; font-weight:700; font-size:25px; color:var(--cream); line-height:1.2; }
+  .tagline-sign .t span{ color:var(--orange); }
+  .tagline-sign .n{ font-size:11px; letter-spacing:1.4px; color:var(--cream-dim); font-weight:700; margin-top:8px; text-transform:uppercase; }
+  /* ---------- endings + lead form ---------- */
+  .facts{ display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 18px; }
+  .fact{
+    font-size:13.5px; font-weight:700; color:var(--blue);
+    border:2px solid var(--blue); background:var(--paper); border-radius:99px; padding:7px 13px;
+  }
+  form.lead{ border:3px solid var(--blue); border-radius:14px; background:var(--paper); padding:18px 16px; margin-bottom:14px; box-shadow:var(--shadow); }
+  form.lead h3{ font-family:'Zilla Slab', Georgia, serif; color:var(--blue); font-size:21px; margin-bottom:4px; }
+  form.lead .fnote{ font-size:13.5px; color:var(--muted); margin-bottom:6px; line-height:1.45; }
+  .field{ margin-top:13px; }
+  .field label{ display:block; font-size:13px; font-weight:700; color:var(--blue); margin-bottom:5px; }
+  .field input, .field select{
+    width:100%; font-family:inherit; font-size:16px; padding:12px;
+    border:2px solid var(--blue); border-radius:9px; background:#fff; color:var(--ink);
+  }
+  .field input:focus, .field select:focus{ outline:3px solid rgba(234,121,30,.55); outline-offset:1px; }
+  .field input[aria-invalid="true"]{ border-color:var(--err); background:#FFF6F5; }
+  .field .err{ display:none; font-size:13px; font-weight:600; color:var(--err); margin-top:5px; line-height:1.4; }
+  .field.invalid .err{ display:block; }
+  form.lead button[type="submit"]{
+    width:100%; margin-top:16px; font-family:inherit; font-size:17px; font-weight:700; cursor:pointer;
+    background:var(--orange); color:#fff; border:2.5px solid var(--blue); border-radius:10px; padding:14px; min-height:56px;
+    box-shadow:3px 3px 0 rgba(24,45,137,.85); transition:transform .08s ease, box-shadow .08s ease;
+  }
+  form.lead button[type="submit"]:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(24,45,137,.85); }
+  .thanks{
+    border:3px solid var(--blue); border-radius:14px; background:var(--paper);
+    padding:24px 18px; margin-bottom:14px; text-align:center; box-shadow:var(--shadow);
+  }
+  .thanks .check{
+    width:58px; height:58px; margin:0 auto 12px; border-radius:50%;
+    background:var(--orange); border:3px solid var(--blue);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .thanks h3{ font-family:'Zilla Slab', Georgia, serif; color:var(--blue); font-size:23px; margin-bottom:8px; }
+  .thanks p{ font-size:15.5px; line-height:1.5; margin-bottom:10px; }
+  .thanks a.mailbtn{
+    display:inline-block; margin-top:4px; font-weight:700; font-size:15.5px; color:#fff; text-decoration:none;
+    background:var(--blue); border:2.5px solid var(--blue); border-radius:10px; padding:12px 18px;
+  }
+  .emailline{ font-size:15px; text-align:center; margin:10px 0 4px; }
+  .emailline a{ color:var(--blue); font-weight:700; }
+  .restart-link{
+    display:block; margin:16px auto 0; background:none; border:none; cursor:pointer;
+    font-family:inherit; font-size:14.5px; color:var(--blue); text-decoration:underline; font-weight:600;
+  }
+  footer{ padding:14px 16px 20px; font-size:12px; line-height:1.55; color:var(--muted); text-align:center; border-top:2px solid rgba(24,45,137,.25); }
+  footer strong{ color:var(--blue); }
+  #test-results{ white-space:pre-wrap; font:12px monospace; background:#111; color:#0f0; padding:12px; }
+  @media (min-width:700px){
+    h1{ font-size:33px; } h2{ font-size:27px; }
+    .col{ max-width:660px; }
+  }
+  @media (min-width:1100px){
+    .col{ max-width:700px; }
+    .choices.grid{ display:grid; grid-template-columns:1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="col">
+  <header>
+    <div class="hrow">
+      <div class="brand">
+        <svg class="sun" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="5.5" fill="#EA791E"/><g stroke="#EA791E" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M3.5 6l2 2M20.5 6l-2 2M2 13h3M19 13h3"/></g></svg>
+        PHX <em>POS</em>
+      </div>
+      <div class="demo-tag">SELF-GUIDED DEMO</div>
+    </div>
+    <div class="pathline"><span id="pathLabel">Pick your path</span><span class="steps" id="stepLabel"></span></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="navrow">
+      <button class="navbtn" id="backBtn" type="button">&#8592; Back</button>
+      <button class="navbtn" id="restartBtn" type="button">&#8635; Restart</button>
+      <button class="navbtn" id="soundBtn" type="button" aria-pressed="false">&#128266; Sound: on</button>
+    </div>
+  </header>
+  <main id="stage"></main>
+  <footer>
+    <strong>PHX POS</strong> · Surprise, Arizona — serving Surprise, Peoria, Goodyear, Glendale, Avondale &amp; Buckeye.<br>
+    Local in-person support, plus 24/7/365 support. Some screens in this demo are shot-list placeholders — the real footage drops in as it&rsquo;s captured.
+  </footer>
+</div>
+
+<script>
+/* ================= NODE MAP =================
+   Structure + copy carried over from the approved wireframe (Dec 22, 2026),
+   with the Dec 22 redlines applied: 4 entry paths (Diner killed, folds into QSR);
+   Hub beat shared by all paths; handheld beat on Table Service; KDS beat on QSR;
+   Bar path has NO online-order node; "no contracts / actual service" beat (SVC)
+   before every ending; endings carry the intro-call booking form (lead capture
+   is the scheduling step); competitor pun dropped; Hub tagline is a placeholder. */
+
+var PATHS = {
+  pizza:{ label:'Pizza',        total:7, ending:'END-PIZZA', afterS1:'P2'  },
+  qsr:  { label:'QSR',          total:7, ending:'END-QSR',   afterS1:'Q2'  },
+  full: { label:'Table Service',total:7, ending:'END-FULL',  afterS1:'HUB' },
+  bar:  { label:'Bar',          total:7, ending:'END-BAR',   afterS1:null  }
+};
+
+function PH(what, cap){ return { ph:true, what:what, cap:cap }; }
+function IMG(src, alt, cap){ return { img:src, alt:alt, cap:cap }; }
+function VID(src, poster, alt, cap, narrow){ return { vid:src, poster:poster, alt:alt, cap:cap, narrow:!!narrow }; }
+var REDUCED_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+var SCREENS = {
+
+/* ---------- ENTRY ---------- */
+'E0': { beat:0, kicker:'PHX POS — Self-Guided Demo', entry:true,
+  title:'Run a shift on the system before you ever talk to a salesperson.',
+  sit:'Pick your place. Tap through a real shift. About 2 minutes.',
+  media:[ IMG('assets/station.webp','TableTurn POS counter station running the register screen, with a PAX A35 card reader standing beside it','') ],
+  logo:true,
+  choices:[
+    { label:'\u{1F355} Pizza',         to:'P1', path:'pizza', primary:true },
+    { label:'\u26A1 QSR',              to:'Q1', path:'qsr',   primary:true },
+    { label:'\u{1F37D}\uFE0F Table Service', to:'F1', path:'full', primary:true },
+    { label:'\u{1F37A} Bar',           to:'B1', path:'bar',   primary:true }
+  ]},
+
+/* ---------- PIZZA ---------- */
+'P1': { beat:1, kicker:'Pizza · Friday, 6:40 PM',
+  title:'The phone order that breaks most systems.',
+  sit:'\u201CHalf pepperoni, half supreme. Extra cheese on the pepperoni side only. Well done.\u201D',
+  choices:[
+    { label:'Ring it exactly like they said it', to:'P1A', primary:true },
+    { label:'Write it on a paper ticket and shout it to the line', to:'P1B' },
+    { label:'My current system handles this.', skeptic:true, line:'Nice. Most pizza guys we meet are still shouting halves across the kitchen.', next:'S1' }
+  ]},
+'P1A': { beat:1, result:true, kicker:'Pizza · The Screen Way',
+  media:[ IMG('assets/v3-pz-builder.png','Custom Pizza builder screen — choosing the pizza size','Real screen: Custom Pizza builder.'),
+          IMG('assets/v3-pz-half.png','Left Half – Supreme Pizza topping grid in the pizza builder','Real screen: Left Half \u2013 Supreme topping grid.') ],
+  payoff:'Half-and-half isn\u2019t a workaround. It\u2019s a button.',
+  cont:'S1' },
+'P1B': { beat:1, detour:true, kicker:'Pizza · The Paper-Ticket Way',
+  beatText:'The line hears \u201Cextra cheese on everything.\u201D Remake #2 of the night.',
+  media:[ IMG('assets/poster-C03.png','Detour clip — the paper-ticket way, brand panel reading extra cheese on everything, remake number two','') ],
+  choices:[ { label:'Okay, show me the screen way', to:'P1A', primary:true } ]},
+
+'S1': { beat:2, shared:true, kicker:'Mid-Rush · Online Order',
+  title:'An online order just landed.',
+  sit:'While you\u2019re slammed, an online order comes in from your own website \u2014 not a tablet farm, not a third-party app taking a cut.',
+  media:[ IMG('assets/v3-storefront.png','A restaurant\u2019s own online ordering storefront with menu categories and food photos','Real screen: your own online-ordering storefront.') ],
+  choices:[
+    { label:'Show me where it lands', to:'S1A', primary:true },
+    { label:'What about DoorDash / Uber Eats orders?', to:'S1B' },
+    { label:'My current system handles this.', skeptic:true, line:'Good \u2014 then you already know the next part matters: what it costs you.', next:'@afterS1' }
+  ]},
+'S1A': { beat:2, result:true, kicker:'Online Order · Where It Lands',
+  media:[ IMG('assets/v3-oo-takeout.png','Take Out Manager screen with an online order ticket open','Real screen: Take Out Manager with an online order open.') ],
+  payoff:'It prints and fires like it was rung in at the counter. Because it was \u2014 same system.',
+  cont:'@afterS1' },
+'S1B': { beat:2, result:true, kicker:'Online Order · Delivery Apps',
+  media:[ IMG('assets/v3-oo-delivery.png','Delivery Integrations screen showing Uber Eats, DoorDash, and Grubhub provider cards','Real screen: Delivery Integrations.') ],
+  payoff:'Those plug in too \u2014 one screen for all of it.',
+  note:'Delivery integration: $69/mo per location.',
+  cont:'@afterS1' },
+
+'P2': { beat:3, kicker:'Pizza · Next Week\u2019s Special',
+  title:'You want to run a specialty pie next week.',
+  sit:'New special. Your menu, your call \u2014 but somebody has to build it in the system.',
+  choices:[
+    { label:'I\u2019d build it myself', to:'P2A', primary:true },
+    { label:'Hard pass. I don\u2019t build menus.', to:'P2B' }
+  ]},
+'P2A': { beat:3, result:true, kicker:'Pizza · Build It Yourself',
+  media:[ IMG('assets/v3-pz-modgroup.png','Modifier Group builder for Specialty Pizza Toppings, with quantity mode and slicing options','Real screen: Modifier Group builder \u2014 Specialty Pizza Toppings.') ],
+  payoff:'Sizes, crusts, toppings, halves \u2014 you can. Most owners build the first one and hand us the rest.',
+  cont:'HUB' },
+'P2B': { beat:3, result:true, kicker:'Pizza · We Build It',
+  media:[ IMG('assets/v3-pz-menu.png','Online pizza menu grid with real food photos','Real screen: online pizza menu grid.') ],
+  payoff:'Then don\u2019t. We build your whole menu with you and review every item before go-live. That\u2019s the deal.',
+  cont:'HUB' },
+
+/* ---------- QSR ---------- */
+'Q1': { beat:1, kicker:'QSR · Saturday, 8:15 AM',
+  title:'Line\u2019s six deep and growing.',
+  sit:'Counter\u2019s slammed. Every extra tap is a person in line rethinking their morning.',
+  choices:[
+    { label:'Start the next order \u2014 fast', to:'Q1A', primary:true },
+    { label:'Fire it straight to the kitchen screen', to:'QKDS' },
+    { label:'Someone\u2019s paying cash, someone\u2019s splitting a card', to:'Q1B' },
+    { label:'My current system handles this.', skeptic:true, line:'Then your line moves. The next one\u2019s about the order you can\u2019t see yet.', next:'S1' }
+  ]},
+'Q1A': { beat:1, result:true, kicker:'QSR · The Register',
+  media:[ IMG('assets/v3-qsr-register.png','QSR register quick-order screen with big category buttons and item tiles','Real screen: QSR register \u2014 quick-order buttons.') ],
+  payoff:'Big buttons, no digging through menus. Ring, pay, next.',
+  cont:'S1' },
+'QKDS': { beat:1, result:true, kicker:'QSR · Kitchen Display (KDS)',
+  media:[ VID('assets/clips-web/feature-kds.mp4','assets/poster-feature-kds.png','Kitchen display screen with eight live tickets during a rush','Real screen: kitchen display (KDS) with live tickets.') ],
+  payoff:'The kitchen sees it the second you ring it \u2014 no paper tickets, no shouting across the line.',
+  cont:'S1' },
+'Q1B': { beat:1, result:true, kicker:'QSR · Split Tender',
+  media:[ IMG('assets/v3-payment.png','Payment screen with Cash and Card tender buttons and split payment amounts','Real screen: payments \u2014 cash, card, and split tender.') ],
+  payoff:'Cash, card, split \u2014 the line keeps moving.',
+  cont:'S1' },
+
+'Q2': { beat:3, kicker:'QSR · The 86',
+  title:'You just 86\u2019d the breakfast special.',
+  sit:'Kitchen says the special\u2019s done for the day. There are still menus out there that say otherwise.',
+  choices:[
+    { label:'Take it off everywhere, now', to:'Q2A', primary:true },
+    { label:'Leave it \u2014 we\u2019ll just tell people', to:'Q2B' }
+  ]},
+'Q2A': { beat:3, result:true, kicker:'QSR · One-Tap 86',
+  media:[ IMG('assets/v3-qsr-86.png','Inventory Tracking dialog with the 86\u2019d action when stock hits zero','Real screen: inventory tracking \u2014 auto-86 at zero.') ],
+  payoff:'One tap and it\u2019s gone from the register and the online menu. No \u201Csorry, we\u2019re out\u201D at the counter.',
+  cont:'HUB' },
+'Q2B': { beat:3, detour:true, kicker:'QSR · Leave It Up',
+  beatText:'Three online orders for the special come in anyway. Refunds are a great way to meet your customers.',
+  media:[ IMG('assets/poster-C10.png','Detour clip — leave it up, brand panel about three online orders coming in for the sold-out special','') ],
+  choices:[ { label:'Okay, the one-tap way', to:'Q2A', primary:true } ]},
+
+/* ---------- TABLE SERVICE ---------- */
+'F1': { beat:1, kicker:'Table Service · Friday, 7:20 PM',
+  title:'A six-top just sat in Dana\u2019s section.',
+  sit:'Six people, four separate checks (they\u2019ll tell her at the end), and the kitchen\u2019s already weeded.',
+  choices:[
+    { label:'Start the table', to:'F1A', primary:true },
+    { label:'Set the guest count first', to:'F1B' },
+    { label:'Let Dana run it on a handheld', to:'FH' },
+    { label:'My current system handles this.', skeptic:true, line:'Good. Hold that thought for the split-check part \u2014 that\u2019s where most systems tap out.', next:'F2' }
+  ]},
+'F1A': { beat:1, result:true, kicker:'Table Service · The Table',
+  media:[ IMG('assets/v3-floor-plan.png','Table map floor plan showing dining room, bar, and patio tables with their status','Real screen: the table map \u2014 every table, live.') ],
+  payoff:'Tables, guests, courses \u2014 the check is built the way the table actually eats.',
+  cont:'F2' },
+'F1B': { beat:1, result:true, kicker:'Table Service · Guest Count',
+  media:[ IMG('assets/v3-guest-count.png','Register Settings screen with the Show Guest Count option switched on','Real screen: guest count settings.') ],
+  payoff:'Guest counts feed your reports \u2014 covers, averages, labor. Boring. Useful.',
+  cont:'F2' },
+'FH': { beat:1, result:true, kicker:'Table Service · Handheld',
+  media:[ VID('assets/clips-web/feature-handheld.mp4','assets/poster-feature-handheld.png','Handheld order screen at Table 7 with items rung in and the menu grid','Real screen: handheld at the table.', true) ],
+  payoff:'Order fired and payment taken right at the table \u2014 no trips back to a station, no line at the terminal.',
+  cont:'F2' },
+
+'F2': { beat:2, kicker:'Table Service · The Shuffle',
+  title:'Table 12 wants to move the appetizer to the other check. And split the bottle.',
+  sit:'The end-of-meal shuffle. Every server knows it, every system should.',
+  choices:[
+    { label:'Move the item between checks', to:'F2A', primary:true },
+    { label:'Move the whole order to the bar tab', to:'F2B' }
+  ]},
+'F2A': { beat:2, result:true, kicker:'Table Service · Move An Item',
+  media:[ IMG('assets/v3-transfer-item.png','Select Order screen for picking which order an item moves to','Real screen: pick the order the item moves to.') ],
+  payoff:'Drag it to the right check. No void-and-rering, no manager key ceremony.',
+  cont:'S1' },
+'F2B': { beat:2, result:true, kicker:'Table Service · Move The Order',
+  media:[ IMG('assets/v3-transfer-order.png','Transfer Owner dialog over the Table 40 check during an order transfer','Real screen: transferring an order.') ],
+  payoff:'They\u2019re finishing at the bar? The check goes with them.',
+  cont:'S1' },
+
+/* ---------- BAR ---------- */
+'B1': { beat:1, kicker:'Bar · Happy Hour',
+  title:'Three deep at the rail.',
+  sit:'Regular walks in, wants \u201Cthe usual,\u201D and there\u2019s a line of non-regulars behind him who don\u2019t care.',
+  choices:[
+    { label:'Open his tab in seconds', to:'B1A', primary:true },
+    { label:'Put the happy-hour special on', to:'B1B' },
+    { label:'My current system handles this.', skeptic:true, line:'Then happy hour\u2019s smooth. The next part \u2014 a stranger\u2019s tab \u2014 is where bars get burned.', next:'B2' }
+  ]},
+'B1A': { beat:1, result:true, kicker:'Bar · The Tab',
+  media:[ IMG('assets/v3-bar-tab.png','Bar tab open with drinks rung in and quick-key buttons for bottle beer, draft beer, and liquor','Real screen: a tab open at the bar, quick keys up.') ],
+  payoff:'Tab open before his stool\u2019s warm. Speed is the whole game at the rail.',
+  cont:'B2' },
+'B1B': { beat:1, result:true, kicker:'Bar · The Special',
+  media:[ IMG('assets/v3-special.png','Create-a-special screen with availability days and a time slider','Real screen: building a special with scheduled times.') ],
+  payoff:'Special pricing that turns itself on at 4 and off at 6. Nobody\u2019s reprogramming prices at midnight.',
+  cont:'B2' },
+
+'B2': { beat:2, kicker:'Bar · The Tab',
+  title:'A stranger wants to run a tab.',
+  sit:'Not a regular. The last bar that trusted a face like that ate the tab at close.',
+  choices:[
+    { label:'Pre-auth his card first', to:'B2A', primary:true },
+    { label:'Just hold the physical card', to:'B2B' }
+  ]},
+'B2A': { beat:2, result:true, kicker:'Bar · Pre-Auth',
+  media:[ IMG('assets/v3-bar-preauth-register.png','Bar register screen with the Pre-Auth button on the open check','Real screen: Pre-Auth on the bar register.'),
+          IMG('assets/v3-bar-preauth-pay.png','Payments screen with the Pre-Auth button','Real screen: Pre-Auth on the payments screen.') ],
+  payoff:'Ring the first round, tap Pre-Auth, and the card\u2019s authorized before the tab runs. No holding onto cards behind the bar \u2014 the tab\u2019s covered from the first pour.',
+  cont:'B3' },
+'B2B': { beat:2, detour:true, kicker:'Bar · Hold The Card',
+  beatText:'His card sits in a cup by the register all night. If it walks out, the tab walks with it.',
+  choices:[ { label:'Okay, the pre-auth way', to:'B2A', primary:true } ]},
+
+'B3': { beat:3, kicker:'Bar · The Build',
+  title:'\u201CBourbon, rocks \u2014 actually make it a double, light ice.\u201D',
+  sit:'Every drink is a build. If the mods live in the bartender\u2019s head, the remake lives on your tab.',
+  choices:[
+    { label:'Put the mods on the check', to:'B3A', primary:true },
+    { label:'He\u2019ll just shout it down the bar', to:'B3B' }
+  ]},
+'B3A': { beat:3, result:true, kicker:'Bar · Mods On The Check',
+  media:[ IMG('assets/v3-bar-mods.png','Register modifier window open on a check, with modifier groups and the mods printed on the ticket','Real screen: modifiers on the check.') ],
+  payoff:'Extra, light, on the side \u2014 one tap, and it prints exactly how they ordered it. No shouting the build down the bar.',
+  cont:'HUB' },
+'B3B': { beat:3, detour:true, kicker:'Bar · Shout It',
+  beatText:'Third round in, \u201Cthe usual, but different\u201D means three different drinks. One of them gets remade.',
+  choices:[ { label:'Okay, mods on the check', to:'B3A', primary:true } ]},
+
+/* ---------- SHARED: HUB ---------- */
+'HUB': { beat:4, shared:true, kicker:'Every Path · The Hub',
+  title:'The internet just went down.',
+  sit:'Friday rush, full house \u2014 and your connection drops. On a cloud-only system, this is where the night falls apart.',
+  choices:[
+    { label:'Show me what keeps running', to:'HUBR', primary:true },
+    { label:'My current system handles this.', skeptic:true, line:'Then you\u2019ve got a plan for the night the cloud goes home early. Most don\u2019t.', next:'S2' }
+  ]},
+'HUBR': { beat:4, result:true, kicker:'The Hub · Offline Redundancy',
+  tagline:true,
+  media:[ IMG('assets/hub-asus.png','The ASUS Hub unit that keeps stations, handhelds, and printers connected','The Hub \u2014 supplied hardware photo.') ],
+  payoff:'The Hub keeps every station, printer, and payment running on offline redundancy. Printing and payments don\u2019t stop because the internet did.',
+  cont:'S2' },
+
+/* ---------- SHARED: END OF SHIFT ---------- */
+'S2': { beat:5, shared:true, kicker:'Every Path · Close-Out',
+  title:'End of shift.',
+  sit:'Last table\u2019s gone. Time to close out \u2014 the part of the night nobody misses.',
+  choices:[
+    { label:'Count the drawer & run the report', to:'S2A', primary:true },
+    { label:'What did we actually do today?', to:'S2B' },
+    { label:'My current system handles this.', skeptic:true, line:'Then close out easy tonight \u2014 and if it ever stops being easy, you know where to find us.', next:'SVC' }
+  ]},
+'S2A': { beat:5, result:true, kicker:'Close-Out · End Of Shift',
+  media:[ IMG('assets/v3-end-of-shift.png','End of Shift wizard on the Cash Settlement step with cash due to the restaurant','Real screen: end of shift \u2014 cash settlement.') ],
+  payoff:'Drawer counted, shift report run, done. The numbers are the numbers.',
+  cont:'SVC' },
+'S2B': { beat:5, result:true, kicker:'Close-Out · Reporting',
+  media:[ IMG('assets/v3-reporting.png','Reporting dashboard with net sales, transactions by type, items by category, and service times','Real screen: reporting dashboard \u2014 sales at a glance.') ],
+  payoff:'Sales, labor, top items \u2014 on your phone tomorrow morning, not in a spreadsheet next week.',
+  cont:'SVC' },
+
+/* ---------- SHARED: NO CONTRACTS / SERVICE BEAT ---------- */
+'SVC': { beat:6, shared:true, kicker:'Every Path · The Deal',
+  title:'No contracts. Actual service when you need it.',
+  panels:[
+    { h:'No contracts', p:'No term to sign, no lock-in. The system has to keep earning your business \u2014 every month, not just at renewal.' },
+    { h:'Actual service when you need it', p:'Local, in-person support here in the West Valley \u2014 plus 24/7/365 support when something breaks at 9 PM on a Friday.' }
+  ],
+  choices:[ { label:'See how my shift ends', to:'@ending', primary:true } ]},
+
+/* ---------- SKEPTIC INTERSTITIAL (dynamic) ---------- */
+'SK': { beat:0, skepticScreen:true, kicker:'Fair Point',
+  title:'Fair enough.',
+  choices:[ { label:'Keep going', to:'@pending', primary:true } ]},
+
+/* ---------- ENDINGS ---------- */
+'END-PIZZA': { beat:7, ending:true, kicker:'Pizza · Shift Over',
+  title:'That\u2019s a Friday night on Phoenix POS.',
+  payoff:'Halves rung exactly like they were ordered, online orders landing mid-rush, and a menu you didn\u2019t have to build.' },
+'END-QSR': { beat:7, ending:true, kicker:'QSR · Shift Over',
+  title:'That\u2019s a Saturday rush on Phoenix POS.',
+  payoff:'Line moving, kitchen screen firing, online orders landing, and no 86\u2019d specials sneaking through.' },
+'END-FULL': { beat:7, ending:true, kicker:'Table Service · Shift Over',
+  title:'That\u2019s a Friday service on Phoenix POS.',
+  payoff:'Six-tops, split checks, moved items, handhelds at the table \u2014 no manager-key marathons.' },
+'END-BAR': { beat:7, ending:true, kicker:'Bar · Shift Over',
+  title:'That\u2019s a happy hour on Phoenix POS.',
+  payoff:'Tabs open fast, specials run themselves, and the card fees don\u2019t have to be yours.' },
+
+'EALT': { beat:0, altEnding:true, kicker:'The Skeptic\u2019s Ending',
+  title:'Fair enough.',
+  beatText:'Sounds like your system earned its keep. Most owners who land here are paying too much for one that hasn\u2019t.\n\nKeep our email. Systems get replaced on the worst Friday of the year, not the best one \u2014 and when yours picks that Friday, a 15-minute intro call is the whole first step. No contract to sign, ever.' }
+};
+
+/* ================= ENGINE ================= */
+var state = { path:null, skeptic:0, pending:null, stack:[], current:'E0', skLine:'' };
+var stage = document.getElementById('stage');
+var backBtn = document.getElementById('backBtn');
+
+var BEATMAP = {
+  pizza:{ P1:1,P1A:1,P1B:1, S1:2,S1A:2,S1B:2, P2:3,P2A:3,P2B:3, HUB:4,HUBR:4, S2:5,S2A:5,S2B:5, SVC:6, 'END-PIZZA':7 },
+  qsr:  { Q1:1,Q1A:1,Q1B:1,QKDS:1, S1:2,S1A:2,S1B:2, Q2:3,Q2A:3,Q2B:3, HUB:4,HUBR:4, S2:5,S2A:5,S2B:5, SVC:6, 'END-QSR':7 },
+  full: { F1:1,F1A:1,F1B:1,FH:1, F2:2,F2A:2,F2B:2, S1:3,S1A:3,S1B:3, HUB:4,HUBR:4, S2:5,S2A:5,S2B:5, SVC:6, 'END-FULL':7 },
+  bar:  { B1:1,B1A:1,B1B:1, B2:2,B2A:2,B2B:2, B3:3,B3A:3,B3B:3, HUB:4,HUBR:4, S2:5,S2A:5,S2B:5, SVC:6, 'END-BAR':7 }
+};
+
+function resolve(to){
+  if(to === '@afterS1') return PATHS[state.path].afterS1;
+  if(to === '@ending')  return PATHS[state.path].ending;
+  if(to === '@pending') return state.pending;
+  return to;
+}
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+var CAM_ICON = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="7" width="13" height="12" rx="2.5" stroke="#EA791E" stroke-width="2"/><path d="M15.5 10.8 21.5 7v12l-6-3.8" stroke="#EA791E" stroke-width="2" stroke-linejoin="round"/></svg>';
+
+function mediaHTML(m){
+  if(m.ph) return '<div class="ph"><div class="ph-icon">'+CAM_ICON+'</div><span class="ph-tag">Shot List \u2014 Footage To Come</span><div class="ph-what">'+esc(m.what)+'</div><div class="ph-cap">'+esc(m.cap)+'</div></div>';
+  if(m.vid){
+    var vattrs = REDUCED_MOTION ? ' controls preload="metadata"' : ' autoplay muted loop playsinline preload="auto"';
+    return '<figure class="shot'+(m.narrow ? ' narrow' : '')+'"><video src="'+m.vid+'" poster="'+m.poster+'"'+vattrs+' aria-label="'+esc(m.alt)+'"></video><figcaption>'+esc(m.cap)+'</figcaption></figure>';
+  }
+  if(!m.cap) return '<figure class="plain"><img src="'+m.img+'" alt="'+esc(m.alt)+'"></figure>';
+  return '<figure class="shot"><img src="'+m.img+'" alt="'+esc(m.alt)+'"><figcaption>'+esc(m.cap)+'</figcaption></figure>';
+}
+
+function render(id, dir){
+  var s = SCREENS[id];
+  state.current = id;
+  var html = '<div class="screen'+(dir === 'back' ? ' back' : '')+'" data-screen="'+id+'">';
+  if(s.logo) html += '<div class="logo-panel"><img src="assets/logo-sign.png" alt="PHX POS &amp; Payments logo \u2014 desert sun and saguaros over a roadside sign"></div>';
+  html += '<div class="kicker">'+esc(s.kicker||'')+'</div>';
+  if(s.title) html += (id==='E0' ? '<h1 tabindex="-1">'+esc(s.title)+'</h1>' : '<h2 tabindex="-1">'+esc(s.title)+'</h2>');
+  if(s.sit) html += '<p class="sit">'+esc(s.sit)+'</p>';
+  if(s.skepticScreen) html += '<div class="beatbox"><p>'+esc(state.skLine||'')+'</p></div>';
+  if(s.beatText) html += '<div class="beatbox"><p>'+esc(s.beatText).replace(/\n/g,'<br>')+'</p></div>';
+  if(s.panels){
+    html += '<div class="panels">';
+    s.panels.forEach(function(p){ html += '<div class="panel"><h3>'+esc(p.h)+'</h3><p>'+esc(p.p)+'</p></div>'; });
+    html += '</div>';
+  }
+  if(s.tagline) html += '<div class="tagline-sign"><div class="t">\u201CDon\u2019t lose <span>any stations</span>\u201D</div><div class="n">Tagline wording in progress \u2014 placeholder</div></div>';
+  if(s.media) s.media.forEach(function(m){ html += mediaHTML(m); });
+  if(s.payoff && !s.ending) html += '<p class="payoff">'+esc(s.payoff)+'</p>';
+  if(s.note) html += '<p class="smallnote">'+esc(s.note)+'</p>';
+
+  if(s.ending || s.altEnding){
+    if(s.payoff) html += '<p class="payoff">'+esc(s.payoff)+'</p>';
+    html += '<div class="facts"><span class="fact">Free core hardware</span><span class="fact">No contracts</span><span class="fact">No SaaS fees through 2027</span></div>';
+    html += bookingForm();
+    html += '<p class="emailline">Prefer email? <a href="mailto:phxpos@gmail.com">phxpos@gmail.com</a></p>';
+    html += '<button class="restart-link" data-act="restart" type="button">Run a different shift</button>';
+  }
+
+  if(s.choices){
+    html += '<div class="choices'+(s.entry ? ' grid' : '')+'">';
+    s.choices.forEach(function(c, i){
+      var cls = 'choice' + (c.primary ? ' primary' : '') + (c.skeptic ? ' skeptic' : '');
+      html += '<button type="button" class="'+cls+'" data-choice="'+i+'"><span>'+esc(c.label)+'</span><span class="arr">\u2192</span></button>';
+    });
+    html += '</div>';
+  }
+  if(s.cont){
+    html += '<div class="choices"><button type="button" class="choice primary" data-cont="1"><span>Keep going</span><span class="arr">\u2192</span></button></div>';
+  }
+  html += '</div>';
+  stage.querySelectorAll('video').forEach(function(old){ try{ old.pause(); }catch(e){} });
+  stage.innerHTML = html;
+  window.scrollTo(0,0);
+
+  stage.querySelectorAll('[data-choice]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var c = s.choices[+btn.getAttribute('data-choice')];
+      choose(c);
+    });
+  });
+  var cb = stage.querySelector('[data-cont]');
+  if(cb) cb.addEventListener('click', function(){ go(resolve(s.cont)); });
+  var rb = stage.querySelector('[data-act="restart"]');
+  if(rb) rb.addEventListener('click', restart);
+  var form = stage.querySelector('form.lead');
+  if(form) wireLeadForm(form);
+  enhanceStepClip(id);
+  enhanceFeatureClip(id);
+
+  updateChrome(id, s);
+  try{ history.replaceState(null,'','#'+id); }catch(e){}
+  var head = stage.querySelector('h1, h2');
+  if(head) head.focus({ preventScroll:true });
+}
+
+/* ---------- Step-clip embeds (added 2026-12-22) ----------
+   On mapped screens the still becomes the poster for its narrated step
+   clip (assets/clips-web/, narration track kept in the file).
+   Audio model: step one (E0) never autoplays — its big "Hear it" play
+   button is the tap that unlocks sound for the whole session. Any other
+   tap (choice, continue, back, restart) unlocks too. After unlock, each
+   step's clip autoplays WITH narration as the step lands. The header
+   sound toggle mutes by choice and stays muted until toggled back.
+   Reduced motion: no autoplay anywhere — poster + play button instead.
+   One audible clip at a time: render() pauses the outgoing screen's
+   videos before swapping the stage. */
+var STEPCLIPS = {
+  E0:'C01', P1A:'C02', P1B:'C03', P2A:'C04', P2B:'C05', Q1A:'C06', Q1B:'C08', Q2A:'C09', Q2B:'C10',
+  F1A:'C11', F1B:'C12', F2A:'C14', F2B:'C15', B1A:'C16', B1B:'C17', B2A:'C26',
+  B3A:'C27', S1A:'C20', S1B:'C21', HUBR:'C22', S2A:'C23', S2B:'C24'
+};
+var AUDIO = { unlocked:false, muted:false };
+var soundBtn = document.getElementById('soundBtn');
+function syncSoundBtn(){
+  if(!soundBtn) return;
+  soundBtn.innerHTML = AUDIO.muted ? '&#128263; Sound: off' : '&#128266; Sound: on';
+  soundBtn.setAttribute('aria-pressed', AUDIO.muted ? 'true' : 'false');
+}
+if(soundBtn) soundBtn.addEventListener('click', function(){
+  AUDIO.muted = !AUDIO.muted;
+  AUDIO.unlocked = true;
+  var v = stage.querySelector('video.stepclip');
+  if(v){
+    v.muted = AUDIO.muted;
+    if(!AUDIO.muted){ var p = v.play(); if(p && p.catch) p.catch(function(){}); }
+  }
+  syncSoundBtn();
+});
+document.addEventListener('click', function(e){
+  if(e.target && e.target.closest && e.target.closest('button, a, input, select, label')) AUDIO.unlocked = true;
+}, true);
+
+function enhanceStepClip(id){
+  var key = STEPCLIPS[id];
+  if(!key) return;
+  var fig = stage.querySelector('figure.shot, figure.plain');
+  if(!fig) return;
+  var img = fig.querySelector('img');
+  if(!img) return;
+  var v = document.createElement('video');
+  v.className = 'stepclip';
+  v.src = 'assets/clips-web/clip-' + key + '.mp4';
+  v.poster = img.getAttribute('src');
+  v.setAttribute('playsinline', '');
+  v.setAttribute('preload', REDUCED_MOTION ? 'none' : 'metadata');
+  v.setAttribute('aria-label', img.getAttribute('alt') || '');
+  v.loop = true;
+  img.replaceWith(v);
+
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'hear-btn';
+  btn.innerHTML = '&#9654; Hear it';
+  btn.setAttribute('aria-label', 'Play this step with narration');
+  fig.appendChild(btn);
+  function showHearChip(){
+    btn.classList.add('small');
+    btn.innerHTML = '&#128266; Hear it';
+    btn.hidden = false;
+  }
+  btn.addEventListener('click', function(e){
+    e.stopPropagation();
+    AUDIO.unlocked = true; AUDIO.muted = false; syncSoundBtn();
+    v.muted = false;
+    try{ v.currentTime = 0; }catch(err){}
+    var p = v.play(); if(p && p.catch) p.catch(function(){});
+    btn.hidden = true;
+  });
+
+  if(REDUCED_MOTION || id === 'E0'){
+    v.muted = true; /* poster + play button only; no autoplay */
+    return;
+  }
+  v.muted = !(AUDIO.unlocked && !AUDIO.muted);
+  var p2 = v.play();
+  if(p2 && p2.catch) p2.catch(function(){
+    v.muted = true;
+    var p3 = v.play(); if(p3 && p3.catch) p3.catch(function(){});
+    showHearChip();
+  });
+  if(v.muted) showHearChip(); else btn.hidden = true;
+}
+
+/* ---------- Feature embeds (added 2026-12-23) ----------
+   QKDS and FH carry the full narrated feature videos (not raw footage).
+   They join the same audio model as the step clips: the video gets the
+   stepclip class so the header Sound toggle governs it, it plays with
+   narration once session audio is unlocked, and render() pausing the
+   outgoing screen's videos keeps one audible clip at a time. Reduced
+   motion keeps the native controls from the VID markup instead. */
+var FEATURES = { QKDS:1, FH:1 };
+function enhanceFeatureClip(id){
+  if(!FEATURES[id]) return;
+  var fig = stage.querySelector('figure.shot');
+  if(!fig) return;
+  var v = fig.querySelector('video');
+  if(!v) return;
+  v.classList.add('stepclip');
+  if(REDUCED_MOTION) return; /* poster + native controls govern */
+
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'hear-btn';
+  btn.innerHTML = '&#9654; Hear it';
+  btn.setAttribute('aria-label', 'Play this feature with narration');
+  fig.appendChild(btn);
+  function showHearChip(){
+    btn.classList.add('small');
+    btn.innerHTML = '&#128266; Hear it';
+    btn.hidden = false;
+  }
+  btn.addEventListener('click', function(e){
+    e.stopPropagation();
+    AUDIO.unlocked = true; AUDIO.muted = false; syncSoundBtn();
+    v.muted = false;
+    try{ v.currentTime = 0; }catch(err){}
+    var p = v.play(); if(p && p.catch) p.catch(function(){});
+    btn.hidden = true;
+  });
+
+  v.muted = !(AUDIO.unlocked && !AUDIO.muted);
+  var p2 = v.play();
+  if(p2 && p2.catch) p2.catch(function(){
+    v.muted = true;
+    var p3 = v.play(); if(p3 && p3.catch) p3.catch(function(){});
+    showHearChip();
+  });
+  if(v.muted) showHearChip(); else btn.hidden = true;
+}
+
+/* ---------- Lead-capture / intro-call booking form ----------
+   DEMO BUILD NOTE: this form is intentionally NOT wired to a submission
+   endpoint — no endpoint has been chosen yet (Calendly is parked; static
+   hosting can't store submissions). Validation and the thank-you state are
+   fully client-side so the flow can be reviewed end to end. When an endpoint
+   is chosen, POST the four fields there on successful validation and keep
+   this same validation + thank-you UX. */
+function bookingForm(){
+  return '<form class="lead" id="leadForm" novalidate>'
+    + '<h3>Book a free intro call</h3>'
+    + '<p class="fnote">Fifteen minutes, we call you. This form is the whole first step \u2014 it books the call and tells us who we\u2019re calling.</p>'
+    + '<div class="field" data-field="name"><label for="f-name">Your name</label>'
+    + '<input id="f-name" name="name" type="text" autocomplete="name" placeholder="Name">'
+    + '<p class="err" id="e-name">Please enter your name.</p></div>'
+    + '<div class="field" data-field="rest"><label for="f-rest">Restaurant</label>'
+    + '<input id="f-rest" name="restaurant" type="text" autocomplete="organization" placeholder="Restaurant name">'
+    + '<p class="err" id="e-rest">Please enter your restaurant\u2019s name.</p></div>'
+    + '<div class="field" data-field="phone"><label for="f-phone">Phone</label>'
+    + '<input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(602) 555-0100">'
+    + '<p class="err" id="e-phone">Please enter a phone number we can reach \u2014 10 digits with area code.</p></div>'
+    + '<div class="field" data-field="time"><label for="f-time">Best time to call</label>'
+    + '<select id="f-time" name="best_time"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>'
+    + '<button type="submit">Book my intro call</button>'
+    + '</form>'
+    + '<div class="thanks" id="leadThanks" hidden>'
+    + '<div class="check"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
+    + '<h3>Request received.</h3>'
+    + '<p id="thanksBody">We\u2019ll reach out to schedule your free intro call.</p>'
+    + '<p>Need us sooner? Email is fastest:</p>'
+    + '<a class="mailbtn" href="mailto:phxpos@gmail.com">phxpos@gmail.com</a>'
+    + '</div>';
+}
+
+function wireLeadForm(form){
+  var thanks = document.getElementById('leadThanks');
+  var submitted = false;
+  var rules = {
+    name:  function(v){ return v.trim().length >= 2; },
+    rest:  function(v){ return v.trim().length >= 2; },
+    phone: function(v){ return v.replace(/\D/g,'').length >= 10; }
+  };
+  function validateField(key){
+    var wrap = form.querySelector('[data-field="'+key+'"]');
+    var input = wrap.querySelector('input');
+    var ok = rules[key](input.value);
+    wrap.classList.toggle('invalid', !ok);
+    if(!ok){ input.setAttribute('aria-invalid','true'); input.setAttribute('aria-describedby','e-'+(key === 'rest' ? 'rest' : key)); }
+    else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); }
+    return ok;
+  }
+  Object.keys(rules).forEach(function(key){
+    var input = form.querySelector('[data-field="'+key+'"] input');
+    input.addEventListener('blur', function(){ if(submitted || input.value.trim() !== '') validateField(key); });
+    input.addEventListener('input', function(){ if(wrap2Invalid(input)) validateField(key); });
+    function wrap2Invalid(el){ return el.closest('.field').classList.contains('invalid'); }
+  });
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    submitted = true;
+    var firstBad = null;
+    Object.keys(rules).forEach(function(key){
+      if(!validateField(key) && !firstBad) firstBad = form.querySelector('[data-field="'+key+'"] input');
+    });
+    if(firstBad){ firstBad.focus(); return; }
+    var name = form.querySelector('#f-name').value.trim().split(' ')[0];
+    var rest = form.querySelector('#f-rest').value.trim();
+    var tb = document.getElementById('thanksBody');
+    tb.textContent = 'Thanks, ' + name + ' \u2014 your request for ' + rest + ' is in. We\u2019ll call at your best time to schedule the free intro call.';
+    form.hidden = true;
+    thanks.hidden = false;
+    thanks.setAttribute('tabindex','-1');
+    thanks.focus({ preventScroll:false });
+  });
+}
+
+function updateChrome(id, s){
+  var pl = document.getElementById('pathLabel');
+  var sl = document.getElementById('stepLabel');
+  var dots = document.getElementById('dots');
+  if(!state.path || id==='E0'){ pl.textContent = 'Pick your path'; sl.textContent=''; dots.innerHTML=''; }
+  else{
+    var P = PATHS[state.path];
+    pl.textContent = P.label + ' shift';
+    var beat = (BEATMAP[state.path] && BEATMAP[state.path][id]) || s.beat || 0;
+    if(beat > 0){
+      sl.textContent = 'Beat ' + beat + ' of ' + P.total;
+      var dh = '';
+      for(var i = 1; i <= P.total; i++) dh += '<i class="'+(i < beat ? 'done' : (i === beat ? 'now' : ''))+'"></i>';
+      dots.innerHTML = dh;
+    } else { sl.textContent = ''; dots.innerHTML=''; }
+  }
+  backBtn.disabled = state.stack.length === 0;
+}
+
+function go(id, dir){
+  if(!id || !SCREENS[id]) return;
+  state.stack.push(state.current);
+  render(id, dir || 'fwd');
+}
+function choose(c){
+  if(c.path) state.path = c.path;
+  if(c.skeptic){
+    state.skeptic++;
+    state.skLine = c.line;
+    state.pending = resolve(c.next);
+    go('SK');
+    return;
+  }
+  go(resolve(c.to));
+}
+function back(){
+  var prev = state.stack.pop();
+  if(prev) render(prev, 'back');
+}
+function restart(){
+  state = { path:null, skeptic:0, pending:null, stack:[], current:'E0', skLine:'' };
+  render('E0', 'back');
+}
+backBtn.addEventListener('click', back);
+document.getElementById('restartBtn').addEventListener('click', restart);
+
+/* skeptic interstitial continue: second strike routes to E-ALT */
+var origRender = render;
+render = function(id, dir){
+  origRender(id, dir);
+  if(id === 'SK'){
+    var btn = stage.querySelector('[data-choice]');
+    if(btn){
+      var fresh = btn.cloneNode(true);
+      btn.replaceWith(fresh);
+      fresh.addEventListener('click', function(){
+        if(state.skeptic >= 2) go('EALT'); else go(state.pending);
+      });
+    }
+  }
+};
+
+/* init from hash (deep-linkable for review / screenshots) */
+var startId = (location.hash || '#E0').slice(1);
+if(!SCREENS[startId]) startId = 'E0';
+if(startId !== 'E0'){
+  var pfx = startId.charAt(0);
+  state.path = { P:'pizza', Q:'qsr', F:'full', B:'bar' }[pfx] || 'pizza';
+  if(startId.indexOf('END-') === 0) state.path = { 'END-PIZZA':'pizza','END-QSR':'qsr','END-FULL':'full','END-BAR':'bar' }[startId];
+  if(['S1','S1A','S1B','HUB','HUBR','S2','S2A','S2B','SVC','SK','EALT'].indexOf(startId) >= 0 && !state.path) state.path = 'pizza';
+}
+render(startId);
+
+/* ================= SELF-TEST (?test=1) ================= */
+if(/[?&]test=1/.test(location.search)){
+  var log = [];
+  var fail = 0;
+  function T(name, ok, extra){ log.push((ok ? 'PASS' : 'FAIL') + ' | ' + name + (extra ? ' | ' + extra : '')); if(!ok) fail++; }
+
+  /* 1. every literal choice/cont target exists; tokens resolvable for every path */
+  Object.keys(SCREENS).forEach(function(id){
+    var s = SCREENS[id];
+    (s.choices || []).forEach(function(c, i){
+      var raw = c.skeptic ? c.next : c.to;
+      if(!raw) { T(id+' choice '+i+' has target', false); return; }
+      if(raw.charAt(0) === '@'){
+        Object.keys(PATHS).forEach(function(pk){
+          var keep = state.path; state.path = pk;
+          var r = (raw === '@pending') ? 'P1' : resolve(raw);
+          if(raw === '@afterS1' && pk === 'bar') r = null;
+          T(id+' choice '+i+' '+raw+' resolves for '+pk, raw === '@afterS1' && pk === 'bar' ? true : !!SCREENS[r], ''+r);
+          state.path = keep;
+        });
+      } else {
+        T(id+' choice '+i+' -> '+raw, !!SCREENS[raw]);
+      }
+    });
+    if(s.cont){
+      if(s.cont.charAt(0) === '@'){
+        Object.keys(PATHS).forEach(function(pk){
+          var keep = state.path; state.path = pk;
+          var na = (s.cont === '@afterS1' && pk === 'bar');
+          T(id+' cont '+s.cont+' for '+pk, na || !!SCREENS[resolve(s.cont)]); state.path = keep;
+        });
+      } else T(id+' cont -> '+s.cont, !!SCREENS[s.cont]);
+    }
+  });
+
+  /* 2. overflow check on every screen at current viewport */
+  Object.keys(SCREENS).forEach(function(id){
+    state.path = 'pizza'; render(id);
+    var w = document.documentElement.scrollWidth;
+    T('no h-overflow @ '+id+' ('+window.innerWidth+'px)', w <= window.innerWidth + 1, 'scrollWidth='+w);
+  });
+
+  /* 3. full click-through of each path using first non-skeptic choice */
+  function walk(pathKey){
+    restart(); state.path = null;
+    render('E0');
+    var entryBtn = null;
+    stage.querySelectorAll('[data-choice]').forEach(function(b){
+      var c = SCREENS.E0.choices[+b.getAttribute('data-choice')];
+      if(c.path === pathKey) entryBtn = b;
+    });
+    entryBtn.click();
+    var guard = 0, seen = [state.current];
+    while(guard++ < 40){
+      var s = SCREENS[state.current];
+      if(s.ending) return { ok:true, seen:seen };
+      var btn = stage.querySelector('[data-cont]');
+      if(btn){ btn.click(); seen.push(state.current); continue; }
+      var done = false;
+      var btns = stage.querySelectorAll('[data-choice]');
+      for(var i = 0; i < btns.length; i++){
+        var c = s.choices[+btns[i].getAttribute('data-choice')];
+        if(!c.skeptic){ btns[i].click(); seen.push(state.current); done = true; break; }
+      }
+      if(!done) return { ok:false, seen:seen, stuck:state.current };
+    }
+    return { ok:false, seen:seen, stuck:'guard' };
+  }
+  ['pizza','qsr','full','bar'].forEach(function(pk){
+    var r = walk(pk);
+    T('click-through '+pk+' reaches ending', r.ok && SCREENS[state.current].ending === true, r.seen.join('>'));
+  });
+
+  /* 4. skeptic twice -> E-ALT */
+  restart();
+  stage.querySelectorAll('[data-choice]')[0].click();
+  (function(){
+    var s = SCREENS[state.current];
+    var btns = stage.querySelectorAll('[data-choice]');
+    for(var i = 0; i < btns.length; i++){ var c = s.choices[+btns[i].getAttribute('data-choice')]; if(c.skeptic){ btns[i].click(); break; } }
+  })();
+  T('skeptic 1 -> SK', state.current === 'SK', state.current);
+  stage.querySelector('[data-choice]').click();
+  T('skeptic 1 continue -> S1', state.current === 'S1', state.current);
+  (function(){
+    var s = SCREENS[state.current];
+    var btns = stage.querySelectorAll('[data-choice]');
+    for(var i = 0; i < btns.length; i++){ var c = s.choices[+btns[i].getAttribute('data-choice')]; if(c.skeptic){ btns[i].click(); break; } }
+  })();
+  stage.querySelector('[data-choice]').click();
+  T('skeptic 2 -> EALT', state.current === 'EALT', state.current);
+
+  /* 5. bar path never visits S1 */
+  var rb2 = walk('bar');
+  T('bar path skips S1', rb2.seen.indexOf('S1') === -1 && rb2.seen.indexOf('S1A') === -1, rb2.seen.join('>'));
+
+  /* 5b. bar path (Dec 22 revision): pre-auth + mods in, dual pricing out */
+  T('bar path visits pre-auth (B2A)', rb2.seen.indexOf('B2A') !== -1, rb2.seen.join('>'));
+  T('bar path visits mods (B3A)', rb2.seen.indexOf('B3A') !== -1, rb2.seen.join('>'));
+  var barText = '';
+  ['B1','B1A','B1B','B2','B2A','B2B','B3','B3A','B3B'].forEach(function(id){ state.path = 'bar'; render(id); barText += ' ' + stage.textContent; });
+  T('no dual-pricing copy on any Bar screen', barText.toLowerCase().indexOf('dual pricing') === -1);
+  T('bar result screens embed C26/C27', STEPCLIPS.B2A === 'C26' && STEPCLIPS.B3A === 'C27');
+
+  /* 6. lead form: empty submit shows errors; valid submit shows thank-you */
+  state.path = 'pizza'; render('END-PIZZA');
+  var form = stage.querySelector('form.lead');
+  form.querySelector('button[type="submit"]').click();
+  var errsShown = form.querySelectorAll('.field.invalid').length;
+  T('form empty submit -> 3 inline errors', errsShown === 3, 'invalid fields='+errsShown);
+  T('form empty submit -> aria-invalid set', form.querySelectorAll('input[aria-invalid="true"]').length === 3);
+  T('form empty submit -> no thank-you yet', document.getElementById('leadThanks').hidden === true);
+  form.querySelector('#f-name').value = 'Sam Cook';
+  form.querySelector('#f-rest').value = 'Desert Slice';
+  form.querySelector('#f-phone').value = '(602) 555-0100';
+  ['#f-name','#f-rest','#f-phone'].forEach(function(sel){ form.querySelector(sel).dispatchEvent(new Event('input', { bubbles:true })); });
+  form.querySelector('button[type="submit"]').click();
+  T('form valid submit -> thank-you visible', document.getElementById('leadThanks').hidden === false);
+  T('form valid submit -> form hidden', form.hidden === true);
+  T('thank-you names the restaurant', document.getElementById('thanksBody').textContent.indexOf('Desert Slice') >= 0);
+
+  /* 7. hard locks in rendered copy (tokens assembled so this file stays grep-clean) */
+  var allText = '';
+  Object.keys(SCREENS).forEach(function(id){ state.path='pizza'; render(id); allText += ' ' + stage.textContent; });
+  T('no banned phone fragment anywhere', allText.indexOf('83'+'3') === -1);
+  T('no banned price anywhere', allText.indexOf('$'+'149') === -1);
+  T('no owner first name anywhere', !(new RegExp('\\b'+'Mi'+'ke'+'\\b')).test(allText));
+
+  /* 8. every image has alt text */
+  var altOk = true, altDetail = '';
+  Object.keys(SCREENS).forEach(function(id){
+    (SCREENS[id].media || []).forEach(function(m){ if(!m.ph && (!m.alt || m.alt.length < 10)){ altOk = false; altDetail = id; } });
+  });
+  T('all real images have descriptive alt', altOk, altDetail);
+
+  var pre = document.createElement('pre');
+  pre.id = 'test-results';
+  pre.textContent = log.join('\n') + '\n=== ' + (fail === 0 ? 'ALL PASS' : fail + ' FAILURES') + ' ===';
+  document.body.appendChild(pre);
+  document.title = fail === 0 ? 'TEST PASS' : 'TEST FAIL (' + fail + ')';
+}
+</script>
+</body>
+</html>
