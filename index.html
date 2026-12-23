@@ -299,6 +299,7 @@ var SCREENS = {
 'P1': { beat:1, kicker:'Pizza · Friday, 6:40 PM',
   title:'The phone order that breaks most systems.',
   sit:'\u201CHalf pepperoni, half supreme. Extra cheese on the pepperoni side only. Well done.\u201D',
+  media:[ IMG('assets/v3-pz-builder.png','Custom Pizza builder screen — choosing the pizza size','') ],
   choices:[
     { label:'Ring it exactly like they said it', to:'P1A', primary:true },
     { label:'Write it on a paper ticket and shout it to the line', to:'P1B' },
@@ -353,6 +354,7 @@ var SCREENS = {
 'Q1': { beat:1, kicker:'QSR · Saturday, 8:15 AM',
   title:'Line\u2019s six deep and growing.',
   sit:'Counter\u2019s slammed. Every extra tap is a person in line rethinking their morning.',
+  media:[ IMG('assets/v3-qsr-register.png','QSR register quick-order screen with big category buttons and item tiles','') ],
   choices:[
     { label:'Start the next order \u2014 fast', to:'Q1A', primary:true },
     { label:'Fire it straight to the kitchen screen', to:'QKDS' },
@@ -392,6 +394,7 @@ var SCREENS = {
 'F1': { beat:1, kicker:'Table Service · Friday, 7:20 PM',
   title:'A six-top just sat in Dana\u2019s section.',
   sit:'Six people, four separate checks (they\u2019ll tell her at the end), and the kitchen\u2019s already weeded.',
+  media:[ IMG('assets/v3-floor-plan.png','Table map floor plan showing dining room, bar, and patio tables with their status','') ],
   choices:[
     { label:'Start the table', to:'F1A', primary:true },
     { label:'Set the guest count first', to:'F1B' },
@@ -431,6 +434,7 @@ var SCREENS = {
 'B1': { beat:1, kicker:'Bar · Happy Hour',
   title:'Three deep at the rail.',
   sit:'Regular walks in, wants \u201Cthe usual,\u201D and there\u2019s a line of non-regulars behind him who don\u2019t care.',
+  media:[ IMG('assets/v3-bar-tab.png','Bar tab open with drinks rung in and quick-key buttons for bottle beer, draft beer, and liquor','') ],
   choices:[
     { label:'Open his tab in seconds', to:'B1A', primary:true },
     { label:'Put the happy-hour special on', to:'B1B' },
@@ -650,9 +654,12 @@ function render(id, dir){
    One audible clip at a time: render() pauses the outgoing screen's
    videos before swapping the stage. */
 var STEPCLIPS = {
-  E0:'C01', P1A:'C02', P1B:'C03', P2A:'C04', P2B:'C05', Q1A:'C06', Q1B:'C08', Q2A:'C09', Q2B:'C10',
-  F1A:'C11', F1B:'C12', F2A:'C14', F2B:'C15', B1A:'C16', B1B:'C17', B2A:'C26',
-  B3A:'C27', S1A:'C20', S1B:'C21', HUBR:'C22', S2A:'C23', S2B:'C24'
+  E0:'C01',
+  P1:'INT-pizza', P1A:'C02', P1B:'C03', P2A:'C04', P2B:'C05',
+  Q1:'INT-qsr', Q1A:'C06', Q1B:'C08', Q2A:'C09', Q2B:'C10',
+  F1:'INT-table', F1A:'C11', F1B:'C12', F2A:'C14', F2B:'C15',
+  B1:'INT-bar', B1A:'C16', B1B:'C17', B2A:'C26', B3A:'C27',
+  S1A:'C20', S1B:'C21', HUBR:'C22', S2A:'C23', S2B:'C24'
 };
 var AUDIO = { unlocked:false, muted:false };
 var soundBtn = document.getElementById('soundBtn');
