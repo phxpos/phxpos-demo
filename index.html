@@ -18,7 +18,7 @@
   @font-face { font-family:'Inter'; src:url('assets/Inter-Variable.ttf') format('truetype'); font-weight:100 900; font-display:swap; }
   :root{
     --cream:#FDECCD; --cream-dim:#F1DFB4; --blue:#182D89; --logoblue:#122B70;
-    --orange:#EA791E; --orange-dark:#C85F0E; --ink:#1D2242; --paper:#FFFBF1;
+    --orange:#EA791E; --orange-dark:#A34D0A; --ink:#1D2242; --paper:#FFFBF1;
     --muted:#5A543E; --err:#B3261E; --shadow:4px 4px 0 rgba(24,45,137,.9);
   }
   *{ box-sizing:border-box; margin:0; padding:0; }
@@ -81,7 +81,7 @@
   h2{ font-family:'Zilla Slab', Georgia, serif; font-weight:700; color:var(--blue); font-size:24px; line-height:1.18; margin-bottom:9px; }
   h1:focus, h2:focus{ outline:none; }
   .sit{ font-size:16.5px; line-height:1.5; margin-bottom:16px; }
-  .payoff{ font-size:17.5px; line-height:1.5; font-weight:600; color:var(--blue); margin:16px 0 18px; }
+  .payoff{ font-family:inherit; font-size:17.5px; line-height:1.5; font-weight:600; color:var(--blue); margin:16px 0 18px; }
   .smallnote{ font-size:13.5px; font-weight:600; color:var(--muted); margin-top:-6px; margin-bottom:16px; }
   /* hero logo panel — panel color matches the logo's own background so it blends */
   .logo-panel{ background:var(--logoblue); border:3px solid var(--blue); border-radius:14px; overflow:hidden; margin-bottom:18px; box-shadow:var(--shadow); }
@@ -147,14 +147,14 @@
   .choice:hover{ background:#fff; }
   .choice:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(24,45,137,.85); }
   .choice:focus-visible, .navbtn:focus-visible, .restart-link:focus-visible, form.lead button:focus-visible{ outline:3px solid var(--orange); outline-offset:2px; }
-  .choice.primary{ background:var(--orange); border-color:var(--blue); color:#fff; }
+  .choice.primary{ background:var(--orange); border-color:var(--blue); color:var(--logoblue); }
   .choice.primary:hover{ background:#F0862A; }
   .choice.skeptic{
     background:transparent; border-style:dashed; box-shadow:none; font-weight:500;
     color:#4A4636; font-size:15px; min-height:50px;
   }
   .choice .arr{ color:var(--orange); font-weight:800; flex:none; }
-  .choice.primary .arr{ color:#fff; }
+  .choice.primary .arr{ color:var(--logoblue); }
   .choice.skeptic .arr{ color:#8A8266; }
   /* detour / text beats */
   .beatbox{
@@ -196,7 +196,7 @@
   .field.invalid .err{ display:block; }
   form.lead button[type="submit"]{
     width:100%; margin-top:16px; font-family:inherit; font-size:17px; font-weight:700; cursor:pointer;
-    background:var(--orange); color:#fff; border:2.5px solid var(--blue); border-radius:10px; padding:14px; min-height:56px;
+    background:var(--orange); color:var(--logoblue); border:2.5px solid var(--blue); border-radius:10px; padding:14px; min-height:56px;
     box-shadow:3px 3px 0 rgba(24,45,137,.85); transition:transform .08s ease, box-shadow .08s ease;
   }
   form.lead button[type="submit"]:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(24,45,137,.85); }
@@ -255,7 +255,7 @@
   <main id="stage"></main>
   <footer>
     <strong>PHX POS</strong> · Surprise, Arizona — serving Surprise, Peoria, Goodyear, Glendale, Avondale &amp; Buckeye.<br>
-    Local in-person support, plus 24/7/365 support. Some screens in this demo are shot-list placeholders — the real footage drops in as it&rsquo;s captured.
+    Local in-person support, plus 24/7/365 support.
   </footer>
 </div>
 
@@ -594,7 +594,7 @@ function render(id, dir){
   }
   if(s.tagline) html += '<div class="tagline-sign"><div class="t">\u201CDon\u2019t lose <span>any stations</span>\u201D</div><div class="n">Tagline wording in progress \u2014 placeholder</div></div>';
   if(s.media) s.media.forEach(function(m){ html += mediaHTML(m); });
-  if(s.payoff && !s.ending) html += '<p class="payoff">'+esc(s.payoff)+'</p>';
+  if(s.payoff && !s.ending) html += '<h2 class="payoff">'+esc(s.payoff)+'</h2>';
   if(s.note) html += '<p class="smallnote">'+esc(s.note)+'</p>';
 
   if(s.ending || s.altEnding){
@@ -719,6 +719,7 @@ function enhanceStepClip(id){
     btn.hidden = true;
   });
 
+  if(REDUCED_MOTION) v.setAttribute('controls', ''); /* reduced motion: native controls govern (audit FINDING-006) */
   if(REDUCED_MOTION || id === 'E0'){
     v.muted = true; /* poster + play button only; no autoplay */
     return;
