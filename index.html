@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Run a Shift — The PHX POS Self-Guided Demo</title>
-<meta name="description" content="Pick your place — pizza, QSR, table service, or bar — and tap through a real shift on the PHX POS system. Free core hardware, no contracts, no SaaS fees through 2027.">
+<meta name="description" content="Pick your place — pizza, QSR, table service, or bar — and tap through a real shift on the PHX POS system. Free core hardware, no contracts.">
 <meta name="theme-color" content="#182D89">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <!-- Open Graph (relative asset paths until the production domain is chosen) -->
@@ -121,7 +121,7 @@
     font-size:15px; letter-spacing:.3px; white-space:nowrap; line-height:1.2;
   }
   .hear-btn[hidden]{ display:none; }
-  /* ---------- shot-list placeholder panels (designed, not wireframe boxes) ---------- */
+  /* ---------- shot-list panels (designed, not wireframe boxes) ---------- */
   .ph{
     position:relative; border:3px solid var(--blue); border-radius:14px; overflow:hidden;
     background:
@@ -191,9 +191,9 @@
     font-size:13.5px; font-weight:700; color:var(--blue);
     border:2px solid var(--blue); background:var(--paper); border-radius:99px; padding:7px 13px;
   }
-  form.lead{ border:3px solid var(--blue); border-radius:14px; background:var(--paper); padding:18px 16px; margin-bottom:14px; box-shadow:var(--shadow); }
-  form.lead h3{ font-family:'Zilla Slab', Georgia, serif; color:var(--blue); font-size:21px; margin-bottom:4px; }
-  form.lead .fnote{ font-size:13.5px; color:var(--muted); margin-bottom:6px; line-height:1.45; }
+  form.lead, .lead{ border:3px solid var(--blue); border-radius:14px; background:var(--paper); padding:18px 16px; margin-bottom:14px; box-shadow:var(--shadow); }
+  form.lead h3, .lead h3{ font-family:'Zilla Slab', Georgia, serif; color:var(--blue); font-size:21px; margin-bottom:4px; }
+  form.lead .fnote, .lead .fnote{ font-size:13.5px; color:var(--muted); margin-bottom:6px; line-height:1.45; }
   .field{ margin-top:13px; }
   .field label{ display:block; font-size:13px; font-weight:700; color:var(--blue); margin-bottom:5px; }
   .field input, .field select{
@@ -210,6 +210,14 @@
     box-shadow:3px 3px 0 rgba(24,45,137,.85); transition:transform .08s ease, box-shadow .08s ease;
   }
   form.lead button[type="submit"]:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(24,45,137,.85); }
+  .lead a.bookbtn{
+    display:block; text-align:center; text-decoration:none; margin-top:16px;
+    font-size:17px; font-weight:700; cursor:pointer; line-height:28px;
+    background:var(--orange); color:var(--logoblue); border:2.5px solid var(--blue); border-radius:10px; padding:14px; min-height:56px;
+    box-shadow:3px 3px 0 rgba(24,45,137,.85); transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .lead a.bookbtn:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(24,45,137,.85); }
+  .lead a.bookbtn:focus-visible{ outline:3px solid var(--orange); outline-offset:2px; }
   .thanks{
     border:3px solid var(--blue); border-radius:14px; background:var(--paper);
     padding:24px 18px; margin-bottom:14px; text-align:center; box-shadow:var(--shadow);
@@ -264,7 +272,7 @@
   </header>
   <main id="stage"></main>
   <footer>
-    <strong>PHX POS</strong> · Surprise, Arizona — serving Surprise, Peoria, Goodyear, Glendale, Avondale &amp; Buckeye.<br>
+    <strong>PHX POS</strong> — serving Surprise, Peoria, Goodyear, Glendale, Avondale &amp; Buckeye.<br>
     Local in-person support, plus 24/7/365 support.
   </footer>
 </div>
@@ -275,8 +283,8 @@
    with the Dec 22 redlines applied: 4 entry paths (Diner killed, folds into QSR);
    Hub beat shared by all paths; handheld beat on Table Service; KDS beat on QSR;
    Bar path has NO online-order node; "no contracts / actual service" beat (SVC)
-   before every ending; endings carry the intro-call booking form (lead capture
-   is the scheduling step); competitor pun dropped; Hub tagline is a placeholder. */
+   before every ending; endings link to the PHX POS contact form (lead
+   capture); competitor pun dropped; Hub tagline wording is Mike's open call. */
 
 var PATHS = {
   pizza:{ label:'Pizza',        total:7, ending:'END-PIZZA', afterS1:'P2'  },
@@ -428,7 +436,8 @@ var SCREENS = {
   sit:'The end-of-meal shuffle. Every server knows it, every system should.',
   choices:[
     { label:'Move the item between checks', to:'F2A', primary:true },
-    { label:'Move the whole order to the bar tab', to:'F2B' }
+    { label:'Move the whole order to the bar tab', to:'F2B' },
+    { label:'Split the check by seat', to:'F2C' }
   ]},
 'F2A': { beat:2, result:true, kicker:'Table Service · Move An Item',
   media:[ IMG('assets/v3-transfer-item.png','Select Order screen for picking which order an item moves to','Real screen: pick the order the item moves to.') ],
@@ -437,6 +446,10 @@ var SCREENS = {
 'F2B': { beat:2, result:true, kicker:'Table Service · Move The Order',
   media:[ IMG('assets/v3-transfer-order.png','Transfer Owner dialog over the Table 40 check during an order transfer','Real screen: transferring an order.') ],
   payoff:'They\u2019re finishing at the bar? The check goes with them.',
+  cont:'S1' },
+'F2C': { beat:2, result:true, kicker:'Table Service · Split The Check',
+  media:[ IMG('assets/v3-split-order-checks.png','Split-order screen with one order split into Check 1, Check 2, and Check 3 side by side, each with its own items, total, and Pay button','Real screen: one order, split into three checks.') ],
+  payoff:'By seat, by item \u2014 each guest gets their own check and pays it right there. No calculator at the table.',
   cont:'S1' },
 
 /* ---------- BAR ---------- */
@@ -471,6 +484,7 @@ var SCREENS = {
   cont:'B3' },
 'B2B': { beat:2, detour:true, kicker:'Bar · Hold The Card',
   beatText:'His card sits in a cup by the register all night. If it walks out, the tab walks with it.',
+  media:[ IMG('assets/v3-bar-tab-register.png','Bar register with a running tab \u2014 two rounds rung in and the Pre-Auth button on the check','') ],
   choices:[ { label:'Okay, the pre-auth way', to:'B2A', primary:true } ]},
 
 'B3': { beat:3, kicker:'Bar · The Build',
@@ -486,6 +500,7 @@ var SCREENS = {
   cont:'HUB' },
 'B3B': { beat:3, detour:true, kicker:'Bar · Shout It',
   beatText:'Third round in, \u201Cthe usual, but different\u201D means three different drinks. One of them gets remade.',
+  media:[ IMG('assets/v3-bar-quickkeys.png','Simple Bar quick-key page with bottle beer, draft beer, well liquor, and premium liquor keys','') ],
   choices:[ { label:'Okay, mods on the check', to:'B3A', primary:true } ]},
 
 /* ---------- SHARED: HUB ---------- */
@@ -499,7 +514,7 @@ var SCREENS = {
   ]},
 'HUBR': { beat:4, result:true, kicker:'The Hub · Offline Redundancy',
   tagline:true,
-  media:[ IMG('assets/hub-asus.png','The ASUS Hub unit that keeps stations, handhelds, and printers connected','The Hub \u2014 supplied hardware photo.') ],
+  media:[ IMG('assets/main-bundle.jpg','TableTurn POS counter bundle \u2014 station, cash drawer, printer, and the ASUS Hub that keeps them all connected','') ],
   payoff:'The Hub keeps every station, printer, and payment running on offline redundancy. Printing and payments don\u2019t stop because the internet did.',
   cont:'S2' },
 
@@ -547,7 +562,7 @@ var SCREENS = {
   payoff:'Six-tops, split checks, moved items, handhelds at the table \u2014 no manager-key marathons.' },
 'END-BAR': { beat:7, ending:true, kicker:'Bar · Shift Over',
   title:'That\u2019s a happy hour on Phoenix POS.',
-  payoff:'Tabs open fast, specials run themselves, and the card fees don\u2019t have to be yours.' },
+  payoff:'Tabs open fast, specials run themselves, and every tab\u2019s covered from the first pour.' },
 
 'EALT': { beat:0, altEnding:true, kicker:'The Skeptic\u2019s Ending',
   title:'Fair enough.',
@@ -562,7 +577,7 @@ var backBtn = document.getElementById('backBtn');
 var BEATMAP = {
   pizza:{ P1:1,P1A:1,P1B:1, S1:2,S1A:2,S1B:2, P2:3,P2A:3,P2B:3, HUB:4,HUBR:4, S2:5,S2A:5,S2B:5, SVC:6, 'END-PIZZA':7 },
   qsr:  { Q1:1,Q1A:1,Q1B:1,QKDS:1, S1:2,S1A:2,S1B:2, Q2:3,Q2A:3,Q2B:3, HUB:4,HUBR:4, S2:5,S2A:5,S2B:5, SVC:6, 'END-QSR':7 },
-  full: { F1:1,F1A:1,F1B:1,FH:1, F2:2,F2A:2,F2B:2, S1:3,S1A:3,S1B:3, HUB:4,HUBR:4, S2:5,S2A:5,S2B:5, SVC:6, 'END-FULL':7 },
+  full: { F1:1,F1A:1,F1B:1,FH:1, F2:2,F2A:2,F2B:2,F2C:2, S1:3,S1A:3,S1B:3, HUB:4,HUBR:4, S2:5,S2A:5,S2B:5, SVC:6, 'END-FULL':7 },
   bar:  { B1:1,B1A:1,B1B:1, B2:2,B2A:2,B2B:2, B3:3,B3A:3,B3B:3, HUB:4,HUBR:4, S2:5,S2A:5,S2B:5, SVC:6, 'END-BAR':7 }
 };
 
@@ -601,14 +616,14 @@ function render(id, dir){
     s.panels.forEach(function(p){ html += '<div class="panel"><h3>'+esc(p.h)+'</h3><p>'+esc(p.p)+'</p></div>'; });
     html += '</div>';
   }
-  if(s.tagline) html += '<div class="tagline-sign"><div class="t">\u201CDon\u2019t lose <span>any stations</span>\u201D</div><div class="n">Tagline wording in progress \u2014 placeholder</div></div>';
+  if(s.tagline) html += '<div class="tagline-sign"><div class="t">\u201CDon\u2019t lose <span>any stations</span>\u201D</div></div>';
   if(s.media) s.media.forEach(function(m){ html += mediaHTML(m); });
   if(s.payoff && !s.ending) html += '<h2 class="payoff">'+esc(s.payoff)+'</h2>';
   if(s.note) html += '<p class="smallnote">'+esc(s.note)+'</p>';
 
   if(s.ending || s.altEnding){
     if(s.payoff) html += '<p class="payoff">'+esc(s.payoff)+'</p>';
-    html += '<div class="facts"><span class="fact">Free core hardware</span><span class="fact">No contracts</span><span class="fact">No SaaS fees through 2027</span></div>';
+    html += '<div class="facts"><span class="fact">Free core hardware</span><span class="fact">No contracts</span></div>';
     html += bookingForm();
     html += '<p class="emailline">Prefer email? <a href="mailto:phxpos@gmail.com">phxpos@gmail.com</a></p>';
     html += '<button class="restart-link" data-act="restart" type="button">Run a different shift</button>';
@@ -640,8 +655,6 @@ function render(id, dir){
   if(cb) cb.addEventListener('click', function(){ go(resolve(s.cont)); });
   var rb = stage.querySelector('[data-act="restart"]');
   if(rb) rb.addEventListener('click', restart);
-  var form = stage.querySelector('form.lead');
-  if(form) wireLeadForm(form);
   enhanceStepClip(id);
   enhanceFeatureClip(id);
 
@@ -666,7 +679,7 @@ var STEPCLIPS = {
   E0:'C01',
   P1:'INT-pizza', P1A:'C02', P1B:'C03', P2A:'C04', P2B:'C05',
   Q1:'INT-qsr', Q1A:'C06', Q1B:'C08', Q2A:'C09', Q2B:'C10',
-  F1:'INT-table', F1A:'C11', F1B:'C12', F2A:'C14', F2B:'C15',
+  F1:'INT-table', F1A:'C11', F1B:'C12', F2A:'C14', F2B:'C15', F2C:'C28',
   B1:'INT-bar', B1A:'C16', B1B:'C17', B2A:'C26', B3A:'C27',
   S1A:'C20', S1B:'C21', HUBR:'C22', S2A:'C23', S2B:'C24'
 };
@@ -796,79 +809,19 @@ function enhanceFeatureClip(id){
   if(v.muted) showHearChip(); else btn.hidden = true;
 }
 
-/* ---------- Lead-capture / intro-call booking form ----------
-   DEMO BUILD NOTE: this form is intentionally NOT wired to a submission
-   endpoint — no endpoint has been chosen yet (Calendly is parked; static
-   hosting can't store submissions). Validation and the thank-you state are
-   fully client-side so the flow can be reviewed end to end. When an endpoint
-   is chosen, POST the four fields there on successful validation and keep
-   this same validation + thank-you UX. */
+/* ---------- Lead capture — PHX POS contact form (Google Forms) ----------
+   The endings link to the real "PHX POS \u2014 Contact" Google Form
+   (created 2026-12-24): Name, Restaurant, Phone, and a free-text field.
+   Submissions land in the PHX POS Google account \u2014 nothing is faked
+   client-side anymore. Calendly is Mike's to set up before go-live and
+   can take over this slot when it exists. */
+var CONTACT_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSetuv8qV6-qAtZX3mPBitlY34xempCK_6RNmQKbw9ULLe9-QQ/viewform';
 function bookingForm(){
-  return '<form class="lead" id="leadForm" novalidate>'
+  return '<div class="lead" id="leadCard">'
     + '<h3>Book a free intro call</h3>'
-    + '<p class="fnote">Fifteen minutes, we call you. This form is the whole first step \u2014 it books the call and tells us who we\u2019re calling.</p>'
-    + '<div class="field" data-field="name"><label for="f-name">Your name</label>'
-    + '<input id="f-name" name="name" type="text" autocomplete="name" placeholder="Name">'
-    + '<p class="err" id="e-name">Please enter your name.</p></div>'
-    + '<div class="field" data-field="rest"><label for="f-rest">Restaurant</label>'
-    + '<input id="f-rest" name="restaurant" type="text" autocomplete="organization" placeholder="Restaurant name">'
-    + '<p class="err" id="e-rest">Please enter your restaurant\u2019s name.</p></div>'
-    + '<div class="field" data-field="phone"><label for="f-phone">Phone</label>'
-    + '<input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(602) 555-0100">'
-    + '<p class="err" id="e-phone">Please enter a phone number we can reach \u2014 10 digits with area code.</p></div>'
-    + '<div class="field" data-field="time"><label for="f-time">Best time to call</label>'
-    + '<select id="f-time" name="best_time"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>'
-    + '<button type="submit">Book my intro call</button>'
-    + '</form>'
-    + '<div class="thanks" id="leadThanks" hidden>'
-    + '<div class="check"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
-    + '<h3>Request received.</h3>'
-    + '<p id="thanksBody">We\u2019ll reach out to schedule your free intro call.</p>'
-    + '<p>Need us sooner? Email is fastest:</p>'
-    + '<a class="mailbtn" href="mailto:phxpos@gmail.com">phxpos@gmail.com</a>'
+    + '<p class="fnote">Fifteen minutes, we call you. The button opens our short contact form \u2014 name, restaurant, phone \u2014 and sends it straight to us. That form is the whole first step.</p>'
+    + '<a class="bookbtn" href="' + CONTACT_FORM_URL + '" target="_blank" rel="noopener">Book my intro call</a>'
     + '</div>';
-}
-
-function wireLeadForm(form){
-  var thanks = document.getElementById('leadThanks');
-  var submitted = false;
-  var rules = {
-    name:  function(v){ return v.trim().length >= 2; },
-    rest:  function(v){ return v.trim().length >= 2; },
-    phone: function(v){ return v.replace(/\D/g,'').length >= 10; }
-  };
-  function validateField(key){
-    var wrap = form.querySelector('[data-field="'+key+'"]');
-    var input = wrap.querySelector('input');
-    var ok = rules[key](input.value);
-    wrap.classList.toggle('invalid', !ok);
-    if(!ok){ input.setAttribute('aria-invalid','true'); input.setAttribute('aria-describedby','e-'+(key === 'rest' ? 'rest' : key)); }
-    else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); }
-    return ok;
-  }
-  Object.keys(rules).forEach(function(key){
-    var input = form.querySelector('[data-field="'+key+'"] input');
-    input.addEventListener('blur', function(){ if(submitted || input.value.trim() !== '') validateField(key); });
-    input.addEventListener('input', function(){ if(wrap2Invalid(input)) validateField(key); });
-    function wrap2Invalid(el){ return el.closest('.field').classList.contains('invalid'); }
-  });
-  form.addEventListener('submit', function(e){
-    e.preventDefault();
-    submitted = true;
-    var firstBad = null;
-    Object.keys(rules).forEach(function(key){
-      if(!validateField(key) && !firstBad) firstBad = form.querySelector('[data-field="'+key+'"] input');
-    });
-    if(firstBad){ firstBad.focus(); return; }
-    var name = form.querySelector('#f-name').value.trim().split(' ')[0];
-    var rest = form.querySelector('#f-rest').value.trim();
-    var tb = document.getElementById('thanksBody');
-    tb.textContent = 'Thanks, ' + name + ' \u2014 your request for ' + rest + ' is in. We\u2019ll call at your best time to schedule the free intro call.';
-    form.hidden = true;
-    thanks.hidden = false;
-    thanks.setAttribute('tabindex','-1');
-    thanks.focus({ preventScroll:false });
-  });
 }
 
 function updateChrome(id, s){
@@ -1048,22 +1001,14 @@ if(/[?&]test=1/.test(location.search)){
   T('no dual-pricing copy on any Bar screen', barText.toLowerCase().indexOf('dual pricing') === -1);
   T('bar result screens embed C26/C27', STEPCLIPS.B2A === 'C26' && STEPCLIPS.B3A === 'C27');
 
-  /* 6. lead form: empty submit shows errors; valid submit shows thank-you */
+  /* 6. lead capture: endings link to the real PHX POS contact form */
   state.path = 'pizza'; render('END-PIZZA');
-  var form = stage.querySelector('form.lead');
-  form.querySelector('button[type="submit"]').click();
-  var errsShown = form.querySelectorAll('.field.invalid').length;
-  T('form empty submit -> 3 inline errors', errsShown === 3, 'invalid fields='+errsShown);
-  T('form empty submit -> aria-invalid set', form.querySelectorAll('input[aria-invalid="true"]').length === 3);
-  T('form empty submit -> no thank-you yet', document.getElementById('leadThanks').hidden === true);
-  form.querySelector('#f-name').value = 'Sam Cook';
-  form.querySelector('#f-rest').value = 'Desert Slice';
-  form.querySelector('#f-phone').value = '(602) 555-0100';
-  ['#f-name','#f-rest','#f-phone'].forEach(function(sel){ form.querySelector(sel).dispatchEvent(new Event('input', { bubbles:true })); });
-  form.querySelector('button[type="submit"]').click();
-  T('form valid submit -> thank-you visible', document.getElementById('leadThanks').hidden === false);
-  T('form valid submit -> form hidden', form.hidden === true);
-  T('thank-you names the restaurant', document.getElementById('thanksBody').textContent.indexOf('Desert Slice') >= 0);
+  var leadCard = stage.querySelector('#leadCard');
+  T('booking card renders on ending', !!leadCard);
+  var bookLink = leadCard ? leadCard.querySelector('a.bookbtn') : null;
+  T('booking button links to the contact form', !!bookLink && bookLink.getAttribute('href') === CONTACT_FORM_URL, bookLink ? bookLink.getAttribute('href') : 'missing');
+  T('booking button opens the form in a new tab', !!bookLink && bookLink.getAttribute('target') === '_blank');
+  T('no fake lead form remains', stage.querySelector('form.lead') === null && document.getElementById('leadThanks') === null);
 
   /* 7. hard locks in rendered copy (tokens assembled so this file stays grep-clean) */
   var allText = '';
