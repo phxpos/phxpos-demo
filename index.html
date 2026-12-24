@@ -316,8 +316,7 @@ var SCREENS = {
     { label:'My current system handles this.', skeptic:true, line:'Nice. Most pizza guys we meet are still shouting halves across the kitchen.', next:'S1' }
   ]},
 'P1A': { beat:1, result:true, kicker:'Pizza · The Screen Way',
-  media:[ IMG('assets/v3-pz-builder.png','Custom Pizza builder screen — choosing the pizza size','Real screen: Custom Pizza builder.'),
-          IMG('assets/v3-pz-half.png','Left Half – Supreme Pizza topping grid in the pizza builder','Real screen: Left Half \u2013 Supreme topping grid.') ],
+  media:[ IMG('assets/v3-pz-builder.png','Custom Pizza builder screen — choosing the pizza size','Real screen: Custom Pizza builder.') ],
   payoff:'Half-and-half isn\u2019t a workaround. It\u2019s a button.',
   cont:'S1' },
 'P1B': { beat:1, detour:true, kicker:'Pizza · The Paper-Ticket Way',
@@ -467,8 +466,7 @@ var SCREENS = {
     { label:'Just hold the physical card', to:'B2B' }
   ]},
 'B2A': { beat:2, result:true, kicker:'Bar · Pre-Auth',
-  media:[ IMG('assets/v3-bar-preauth-register.png','Bar register screen with the Pre-Auth button on the open check','Real screen: Pre-Auth on the bar register.'),
-          IMG('assets/v3-bar-preauth-pay.png','Payments screen with the Pre-Auth button','Real screen: Pre-Auth on the payments screen.') ],
+  media:[ IMG('assets/v3-bar-preauth-register.png','Bar register screen with the Pre-Auth button on the open check','Real screen: Pre-Auth on the bar register.') ],
   payoff:'Ring the first round, tap Pre-Auth, and the card\u2019s authorized before the tab runs. No holding onto cards behind the bar \u2014 the tab\u2019s covered from the first pour.',
   cont:'B3' },
 'B2B': { beat:2, detour:true, kicker:'Bar · Hold The Card',
@@ -494,6 +492,7 @@ var SCREENS = {
 'HUB': { beat:4, shared:true, kicker:'Every Path · The Hub',
   title:'The internet just went down.',
   sit:'Friday rush, full house \u2014 and your connection drops. On a cloud-only system, this is where the night falls apart.',
+  media:[ IMG('assets/hub-asus.png','The ASUS Hub unit that keeps stations, handhelds, and printers connected','') ],
   choices:[
     { label:'Show me what keeps running', to:'HUBR', primary:true },
     { label:'My current system handles this.', skeptic:true, line:'Then you\u2019ve got a plan for the night the cloud goes home early. Most don\u2019t.', next:'S2' }
