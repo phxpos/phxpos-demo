@@ -103,13 +103,23 @@
   /* step-clip embeds: still becomes the poster, clip plays in its place */
   figure.shot, figure.plain{ position:relative; }
   figure.plain video{ width:100%; height:auto; display:block; background:#0d1526; }
+  /* play controls (Mike, 2026-12-24): E0 gets the labeled "Clock in" pill;
+     every other panel gets the round play button — both bottom-right */
   .hear-btn{
-    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:3;
-    font-family:'Inter',sans-serif; font-size:17px; font-weight:800; letter-spacing:.4px;
-    color:var(--logoblue); background:var(--orange); border:3px solid var(--blue);
-    border-radius:99px; padding:12px 26px; cursor:pointer; box-shadow:var(--shadow);
+    position:absolute; left:auto; right:16px; top:auto; bottom:16px; transform:none; z-index:3;
+    width:64px; height:64px; border-radius:50%; padding:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Inter',sans-serif; font-size:26px; font-weight:800; line-height:1;
+    color:var(--blue); background:var(--orange); border:3px solid var(--blue);
+    cursor:pointer; box-shadow:var(--shadow);
   }
-  .hear-btn.small{ left:auto; right:10px; top:10px; transform:none; font-size:12.5px; padding:6px 13px; }
+  figure.shot .hear-btn{ bottom:50px; }
+  .hear-btn.small{ left:auto; right:16px; top:auto; bottom:16px; transform:none; width:64px; height:64px; font-size:26px; padding:0; border-radius:50%; }
+  figure.shot .hear-btn.small{ bottom:50px; }
+  .hear-btn.clockin{
+    width:auto; height:auto; border-radius:99px; padding:11px 18px;
+    font-size:15px; letter-spacing:.3px; white-space:nowrap; line-height:1.2;
+  }
   .hear-btn[hidden]{ display:none; }
   /* ---------- shot-list placeholder panels (designed, not wireframe boxes) ---------- */
   .ph{
@@ -645,7 +655,7 @@ function render(id, dir){
 /* ---------- Step-clip embeds (added 2026-12-22) ----------
    On mapped screens the still becomes the poster for its narrated step
    clip (assets/clips-web/, narration track kept in the file).
-   Audio model: step one (E0) never autoplays — its big "Hear it" play
+   Audio model: step one (E0) never autoplays — its "Clock in" play
    button is the tap that unlocks sound for the whole session. Any other
    tap (choice, continue, back, restart) unlocks too. After unlock, each
    step's clip autoplays WITH narration as the step lands. The header
@@ -702,12 +712,18 @@ function enhanceStepClip(id){
   var btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'hear-btn';
-  btn.innerHTML = '&#9654; Hear it';
-  btn.setAttribute('aria-label', 'Play this step with narration');
+  if(id === 'E0'){
+    btn.classList.add('clockin');
+    btn.innerHTML = '&#9654; Clock in';
+    btn.setAttribute('aria-label', 'Clock in: play the demo with narration');
+  } else {
+    btn.innerHTML = '&#9654;';
+    btn.setAttribute('aria-label', 'Play this step with narration');
+  }
   fig.appendChild(btn);
   function showHearChip(){
     btn.classList.add('small');
-    btn.innerHTML = '&#128266; Hear it';
+    btn.innerHTML = '&#9654;';
     btn.hidden = false;
   }
   btn.addEventListener('click', function(e){
@@ -754,12 +770,12 @@ function enhanceFeatureClip(id){
   var btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'hear-btn';
-  btn.innerHTML = '&#9654; Hear it';
+  btn.innerHTML = '&#9654;';
   btn.setAttribute('aria-label', 'Play this feature with narration');
   fig.appendChild(btn);
   function showHearChip(){
     btn.classList.add('small');
-    btn.innerHTML = '&#128266; Hear it';
+    btn.innerHTML = '&#9654;';
     btn.hidden = false;
   }
   btn.addEventListener('click', function(e){
