@@ -293,7 +293,7 @@ var REDUCED_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced
 var SCREENS = {
 
 /* ---------- ENTRY ---------- */
-'E0': { beat:0, kicker:'PHX POS — Self-Guided Demo', entry:true,
+'E0': { beat:0, entry:true,
   title:'Run a shift on the system. Talk to a human when you’re ready.',
   sit:'Pick your place. Tap through a real shift. About 2 minutes.',
   media:[ IMG('assets/main-bundle.jpg','TableTurn POS bundle — counter station on a cash drawer with the ASUS Hub, UniFi router, and Epson printer, and a PAX A35 card reader lying flat in front','') ],
@@ -592,7 +592,7 @@ function render(id, dir){
   state.current = id;
   var html = '<div class="screen'+(dir === 'back' ? ' back' : '')+'" data-screen="'+id+'">';
   if(s.logo) html += '<div class="logo-panel"><img src="assets/logo-sign.png" alt="PHX POS &amp; Payments logo \u2014 desert sun and saguaros over a roadside sign"></div>';
-  html += '<div class="kicker">'+esc(s.kicker||'')+'</div>';
+  if(s.kicker) html += '<div class="kicker">'+esc(s.kicker)+'</div>';
   if(s.title) html += (id==='E0' ? '<h1 tabindex="-1">'+esc(s.title)+'</h1>' : '<h2 tabindex="-1">'+esc(s.title)+'</h2>');
   if(s.sit) html += '<p class="sit">'+esc(s.sit)+'</p>';
   if(s.skepticScreen) html += '<div class="beatbox"><p>'+esc(state.skLine||'')+'</p></div>';
